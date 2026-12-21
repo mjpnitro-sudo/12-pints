@@ -9,9 +9,9 @@ const BASE=[
 ["The Three Fishes",110,-2.752751,52.707553,"#1590b0","fish","You are a fish. Whenever anyone says your name, stare at them and mouth silently for five seconds. Lasts until the next pub. Includes ordering."],
 ["The Old Post Office",290,-2.752592,52.70665,"#d9402b","post","The group writes one text and you send it to your mum. It must contain the words \"gravy\" and \"legally\". No explaining until Boxing Day."],
 ["Coach & Horses",40,-2.756076,52.706718,"#8b5bd1","wheel","You're the coach. Give the group a half-time bollocking, name individuals, throw a beer mat, then break down and tell them you love them."],
-["The Admiral Benbow",310,-2.755532,52.706901,"#1d6f8f","anchor","Belt out a four-line sea shanty about the person opposite, one eye shut. The crew sings it back until the bar staff react."],
-["Claremont Social Tap",140,-2.756247,52.708016,"#f0b400","glasses","Stand up and perform your LinkedIn post: \"What 11 pints taught me about B2B sales\". Strangers must be asked to like and share."],
-["Albert's Shed",0,-2.75754,52.708287,"#4a9c3c","shed","Give a eulogy for whoever went home first. They were taken too soon, by weakness. Somebody has to actually cry."]];
+["The Admiral Benbow",310,-2.755532,52.706901,"#1d6f8f","anchor","Belt out an absolutely filthy four-line sea shanty about the person opposite, one eye shut. The crew sings it back until the bar staff react."],
+["Claremont Social Tap",140,-2.756247,52.708016,"#f0b400","glasses","Networking event. Stand up and give a TED talk called \"What 11 pints taught me about B2B sales, and why I soiled myself\". Take questions from strangers. Hand out beer mats as business cards."],
+["Albert's Shed",0,-2.75754,52.708287,"#4a9c3c","shed","Give a eulogy for whoever went home first. They were taken too soon, by weakness. Include their three most disgusting moments. Somebody has to actually cry."]];
 const DECKS={
 girl:{t:"Go up to a girl",s:"Doomed chat-up lines",c:"#ff5c9f",lead:"Go up to a girl and",foot:"One go, then leave her in peace. Hanging about means you buy the round.",out:[["She laughed",15],["Blanked",20],["Got her number",30],["Bottled it",-10]],d:[
 "mumble complete nonsense for ten seconds, laugh at your own joke, wipe away a tear and leave.",
@@ -50,6 +50,19 @@ girl:{t:"Go up to a girl",s:"Doomed chat-up lines",c:"#ff5c9f",lead:"Go up to a 
 "thank her for coming in, say the role's gone to an internal candidate, and wish her luck.",
 "say hello, then read out the terms and conditions as fast as you can.",
 "do a full magician's build-up, reach behind her ear, and produce a crisp. Look as surprised as she does."]},
+bloke:{t:"Hit on a bloke",s:"Full charm, no shame",c:"#3fd0b6",lead:"Go up to a bloke and",foot:"One go, keep it friendly. The joke is you, never him.",out:[["He loved it",15],["He was baffled",20],["Got his number",30],["Bottled it",-10]],d:[
+"tell him he's got the forearms of a man who owns a proper ladder. Ask if you can see the ladder.",
+"buy him a packet of crisps and slide it along the bar like it's a martini. Wink.",
+"ask what a guy like him is doing in a place like this. Whatever he says, be fascinated.",
+"tell him he smells like someone who could reverse a trailer first time. Bite your lip.",
+"ask him to open a jar for you. You don't have a jar. Look devastated.",
+"say \"I bet you've got a shed.\" Gaze off. \"I bet it's organised.\"",
+"tell him he looks like he knows the best way to the M54, and ask him to say it slowly.",
+"ask if he's here with anyone. If he is, shake that person's hand and say \"may the best man win\".",
+"compliment his jacket. Then his shoes. Then his general aura. Then run out of things and panic.",
+"tell him your mates said you'd never have the guts to talk to him. Say nothing else. You've done it now.",
+"ask if his dad was a builder, because he's built like a really dependable extension.",
+"challenge him to an arm wrestle. Hold his hand slightly too long afterwards."]},
 stranger:{t:"Go up to a stranger",s:"Total nonsense, straight face",c:"#53c7ef",lead:"Go up to a stranger and",foot:"Straight face the whole way. Laughing counts as bottling it.",out:[["Nailed it",15],["Bottled it",-10]],d:[
 "hand them an imaginary baby. Trust them. Come back for it later.",
 "mumble something with real urgency, point at the ceiling, nod, and leave them with it.",
@@ -87,9 +100,9 @@ feral:{t:"Feral",s:"Pints, pants and shame",c:"#ffbe1a",lead:"",foot:"",out:[["D
 "Drink your next half out of your own shoe.",
 "Swap a shoe with the person on your left for a whole pub. You both walk there like that.",
 "Ring your dad and ask how to boil an egg. Keep him on the phone for two minutes.",
-"The group picks your profile picture. It stays until New Year.",
+"The group picks you a new name. You answer to nothing else until closing, including at the bar.",
 "The group draws a tattoo on you in pen. It has a backstory and you have to tell it.",
-"Post a photo of a single chip with the caption \"Big news coming\". Reply to nobody until tomorrow.",
+"Announce to the whole pub that you've got big news. Get silence. Hold up a single chip. Sit back down.",
 "Drink the rest of your pint lying across two mates' laps like a baby lamb.",
 "Send a two-minute voice note to the group chat apologising to a duck.",
 "The table builds you a crisp sandwich with one mystery item from behind the bar. Eat it. Review it.",
@@ -141,3 +154,205 @@ const ORDERS=[
 "Start with total confidence, slowly run out of words, and finish by humming."
 ];
 const ROUTE=[[-2.749607,52.703829,1],[-2.749358,52.703788],[-2.748586,52.704128],[-2.748677,52.704556],[-2.749437,52.705236],[-2.749301,52.705515,1],[-2.749471,52.705406],[-2.749789,52.706051],[-2.750379,52.706371,1],[-2.751117,52.706548],[-2.751253,52.706765],[-2.751003,52.707241],[-2.751264,52.707472,1],[-2.751718,52.708009],[-2.751923,52.707934,1],[-2.752138,52.707866],[-2.752638,52.70809],[-2.75266,52.708281,1],[-2.752853,52.707907],[-2.752751,52.707553,1],[-2.752354,52.707071],[-2.752422,52.706765],[-2.752626,52.706629,1],[-2.752819,52.706582],[-2.753443,52.706752],[-2.754068,52.706677],[-2.755532,52.706847],[-2.756076,52.706731,1],[-2.755532,52.706847,1],[-2.756076,52.706731],[-2.757279,52.706887],[-2.756644,52.707377],[-2.756712,52.707819],[-2.756247,52.708016,1],[-2.756678,52.707866],[-2.757075,52.70826],[-2.75754,52.708287,1]];
+
+// Later stages. Stage 1 is stops 1 to 3, stage 2 is 4 to 6, stage 3 is 7 to 9, stage 4 is 10 onwards, stage 5 is the ghosts, unlocked after the last stop
+const STAGES=[["Warm-up","Nobody's been arrested yet"],["Messy","Standards are slipping"],["Feral","Dares get filthy. Points double."],["Criminal","No survivors. Points triple."],["Spirits","You're all dead. Everybody sinks a pint of holy water from the tap, then the devil takes over. Points times five."]];
+const LATE={
+"girl": {
+"3": [
+"tell her you've been told you kiss like a Dyson. Let that sit. Offer no clarification.",
+"ask if she wants to see something massive. Show her your overdraft.",
+"say \"I'm not wearing any underwear.\" Pause. \"I had an accident.\" Walk off stiffly.",
+"tell her you last a solid ninety seconds, including the apology.",
+"say \"my doctor says it's not contagious any more\" and go in for the handshake.",
+"tell her you had a dream about her. You were both otters. It ended badly for you.",
+"introduce yourself as the reason they had to change the carpet in here.",
+"tell her your safe word is \"Telford\" and that you say it a lot, mostly on your own.",
+"say \"I should warn you, I'm a lot of man\", then burp a full sentence.",
+"tell her you've got two kidneys, one testicle and a Clubcard, and she can have her pick."
+],
+"4": [
+"announce that you're hung like a Shetland pony. Same height. Same smell.",
+"tell her you're a grower, a shower and, after tonight, a crier.",
+"say \"I'd ruin your life, your credit score and your mum's bathroom.\" Bow.",
+"ask her to be a character witness. Explain that the goose started it.",
+"tell her you're banned from every Greggs in Shropshire. Look at the floor. \"I was hungry and I was naked.\"",
+"confess that you've wet yourself a bit. Point out it's mostly beer. Ask if that changes anything.",
+"propose. Full knee, onion ring. When she says no, ask for written feedback.",
+"tell her you're wanted in Wales. Refuse to say what for. Whisper \"livestock\".",
+"offer her a night she'll spend years in counselling trying to describe, then ask for a lift home. To your mum's.",
+"say \"I've had complaints, but never twice from the same person\", and salute."
+],
+"5": [
+"tell her you died at stop nine and only she can see you. Get upset when she talks to you normally.",
+"offer her your soul. Let her haggle you down to a Twix. Shake on it and weep.",
+"say you've been sent from Hell with a message. Forget the message. Ask if she's got a pen.",
+"tell her you're the ghost of your own Christmas future, this is how it turns out, and to save herself.",
+"ask her to perform an exorcism. What's in you is Greggs, and it wants out.",
+"tell her the Devil described you as \"a bit much in bed\" and ask if she'd like to see the complaint.",
+"say you're cursed to tell the truth until sunrise. Tell her three disgusting things about yourself that she didn't need to know.",
+"tell her you haunt a disabled toilet in Wem and she's welcome any time."
+]
+},
+"stranger": {
+"3": [
+"ask them to smell you and give you an honest mark out of ten. Dispute it.",
+"tell them, in confidence, exactly how your last poo went. Use your hands.",
+"ask if they're also here for the vasectomy.",
+"hand them a napkin and say \"we got your results back.\" Shake your head slowly.",
+"lean in, say \"they've found the freezer\", and leave quickly.",
+"introduce your mate as your parole officer. Ask him if you're allowed another drink.",
+"tell them your mate's just come out of a coma and thinks it's 2009. Your mate has to keep it up.",
+"ask if they'd mind checking your back for something. Refuse to say what. Thank them for their bravery."
+],
+"4": [
+"confess to a crime so stupid they couldn't possibly report it. Full remorse. Ask them to pray for the pedalo.",
+"whisper \"if anyone asks, I was with you all night\" and wink with your entire face.",
+"get arrested. Two mates cuff you with a scarf, read you your rights and march you out while you shout \"tell my wife I buried it\".",
+"tell them you're being extradited to Telford at dawn and this is your last night as a free man.",
+"ask them to hide you. When they ask who from, look at your own mate and start running on the spot.",
+"offer them first refusal on your kidney. Haggle. Let them walk away.",
+"deliver a eulogy for your own dignity. Time of death: whenever you walked in.",
+"show them a photo of your mate and ask if they've seen this man's trousers. They're evidence."
+],
+"5": [
+"break it to them that they've been dead since 1987 and you're here to help them cross over. Be gentle. Point at the fire exit.",
+"sell them your mate's soul. Get a signature on a beer mat. He's theirs until closing.",
+"ask them to hold your hand while you pass over. Die, properly. Come back for your coat.",
+"introduce yourself as the ghost of a Victorian pervert who was barred from here in 1874 and would like that reviewed.",
+"beg them to call a priest for what's about to happen in the gents. Walk in slowly. Look back once.",
+"swear them in as a demon. Give them a name, a department and a line manager."
+]
+},
+"feral": {
+"3": [
+"Fart on demand. You've got until the next pub. It must be witnessed.",
+"Wear your pants on your head for a whole pub. Remove them in a cubicle, like a gentleman.",
+"The group draws you a full set of eyebrows and a moustache. You are now Kevin.",
+"Read your last five internet searches out loud, in order, or neck what you're holding.",
+"Twerk against the fruit machine until it pays out or somebody pays you to stop.",
+"Phone a mate who isn't here and perform thirty seconds of the noises they never wanted to hear.",
+"Everyone puts one splash of their drink in a glass. You finish it and review it like a wine critic.",
+"Describe your most disgusting ever hangover, in detail, while eating crisps."
+],
+"4": [
+"Swap pants with a mate. The actual pants. Cubicle, handover, never speak of it again.",
+"Eat a pickled egg with full erotic commentary. Maintain eye contact with the person opposite.",
+"Drink your next half out of a mate's shoe. The group picks the mate. Thank the foot.",
+"Confess the worst thing you've ever done in somebody else's bathroom. Full detail. No mercy.",
+"Mugshots. Everyone holds up a beer mat with the crime they're most likely to commit. Yours gets passed round the table and signed by strangers as witnesses.",
+"Stand trial for everything you've done tonight. Plead guilty to all of it, on your knees, in tears.",
+"The group writes one word on your arse in eyeliner, in the gents. You find out what it says tomorrow.",
+"The group sends one text from your phone. Anyone except an ex or your boss. You don't get to see it first."
+],
+"5": [
+"Hold a séance for your last solid poo. Summon it. Ask what it wants. Make peace.",
+"The group exorcises you. Thrashing, screaming, tap water for holy water. Whatever comes out of you has a Telford accent.",
+"Swear an oath to Satan on a bag of pork scratchings. He replies through the mate opposite, and he's disappointed.",
+"Human sacrifice. You're laid out on everyone's coats while the group chants your worst secret.",
+"Perform a possessed lap dance for an empty chair. The chair leaves first.",
+"Read out your last will and testament. Leave something filthy to every single person here.",
+"Ring your own phone and leave a voicemail from beyond the grave confessing what you did tonight. It gets played to everyone tomorrow.",
+"The group invents a depraved legend about you. Tell it to a stranger as fact. It's true now."
+]
+},
+"curse": {
+"3": [
+"Everything you drink gives you loud, private pleasure. Don't hold back.",
+"You've got a raging case of the shits. You haven't, but walk like it. Every single time.",
+"Make a fart noise with your mouth whenever you sit, bend or stand. Never acknowledge it.",
+"You're convinced you're enormously well endowed and it's ruining your life. Sit accordingly.",
+"You're a sex-ed teacher. Every answer you give comes with a frank follow-up and a diagram."
+],
+"4": [
+"You're on the run. Duck when the door opens. Give a different name every time you're asked.",
+"You're a Victorian pervert and somebody has just shown you an ankle.",
+"You're a getaway driver with no car. Do the noises, hold the wheel, take the corners.",
+"You've been possessed by somebody's filthy nan. She fancies everybody and she's done being polite.",
+"Whenever anybody laughs, announce what's in your pants in the voice of an auctioneer."
+],
+"5": [
+"You're dead. Nobody can hear you unless you rattle something first.",
+"You're possessed by a demon who is extremely horny for furniture.",
+"Your bowels are haunted. Narrate the haunting.",
+"You're Satan on annual leave. You won't talk shop, but you will judge.",
+"You've got unfinished business with everybody here. Moan about it, and make it filthy."
+]
+},
+"group": {
+"3": [
+"Make the worst noise your body can produce. Quietest loses.",
+"Most embarrassing place you've ever been sick. Cleanest story loses.",
+"Pull the most revolting face you've got. Hold it for ten seconds. First to look human loses.",
+"Your most shameful romantic failure, one each. Whoever sounds the most successful loses."
+],
+"4": [
+"Police line-up. Against the wall, now. Ask a stranger who looks guiltiest. They lose.",
+"Confess the one thing that would get you thrown out of Christmas dinner. Tamest loses.",
+"Fake it at the table, one after another, over a single crisp. Least convincing loses.",
+"You've got sixty seconds to plan a heist on the crisps. Whoever gets the worst job loses. Do not do the heist."
+],
+"5": [
+"Séance. Hands on the table, eyes shut. Ask the spirits who shat themselves most recently. First to laugh loses.",
+"Judgment Day. Confess the sin that gets you into Hell. Whoever would be turned away loses.",
+"Everybody dies at once, as horribly as possible. Least convincing corpse loses.",
+"Vote on who even the Devil would send back. They lose.",
+"Chant each other's names backwards, louder and louder. First to crack loses."
+]
+},
+"bloke": {
+"3": [
+"tell him you'd let him park wherever he likes. Look horrified at what you just said.",
+"ask if he wants to see your tool collection. It's one Allen key. It's from a wardrobe.",
+"say \"I don't normally go for men with their own teeth\" and look him up and down.",
+"tell him you've been practising on a pillow, and the pillow left you.",
+"ask him to be the big spoon, the little spoon or the ladle. Explain none of it.",
+"say \"I'm all man\", flex, and let out the smallest fart you can manage."
+],
+"4": [
+"tell him you'd ruin him, him and his no-claims bonus.",
+"drop something, bend over to get it, and put your back out. Ask him to call somebody.",
+"tell him you've got handcuffs, a warrant and a Travelodge booked under the name of Clive.",
+"propose with a hula hoop crisp. If he says yes, you're engaged until closing.",
+"say \"I'm wanted for crimes of passion.\" Hold his gaze. \"And for shoplifting a ham.\"",
+"tell him you'd do things to him that would void the warranty."
+],
+"5": [
+"tell him you've been dead for 200 years and he's the first man you've fancied since the Napoleonic Wars.",
+"offer him your immortal soul for one slow dance. He leads. You weep.",
+"say you're an incubus, but part-time, and mostly admin.",
+"ask him to be buried next to you. You've got a plot picked out by the Harlescott Tesco.",
+"tell him the voices picked him. Then argue with the voices about it."
+]
+}
+};
+const ORDERS3=[
+"Order while bursting for a wee. Legs crossed. Get more desperate with every word.",
+"Order with a mate standing behind you doing your arms.",
+"Order, but burp the last word. \"Pardon my French.\"",
+"Order in a wildly seductive voice. To the pump, never the staff.",
+"Order like your last pint just dumped you.",
+"Order, then ask if it comes in a bucket. Be crushed.",
+"Order on your knees with only your eyes showing above the bar.",
+"Order in slow motion, including the reach for your card.",
+"Order like a man who's had a terrible accident in his trousers and is styling it out.",
+"Order with your T-shirt pulled over your head. You're a ghost. You're thirsty.",
+"Moan softly while it's being poured. Stop dead if anybody looks.",
+"Order in rhyming couplets. If you can't find the rhyme, use \"bollocks\".",
+"Order in grunts. A mate translates and gets it slightly wrong."
+];
+const ORDERS4=[
+"Ask if Stella's working tonight. Whisper it. Check over both shoulders. Pay like it's evidence.",
+"Order like it's your first day out of prison. Weep at the choice.",
+"Take one sip, gasp \"that's better than sex\", then turn to your mates. \"So I'm told.\"",
+"Order, then loudly dedicate the pint to a body part of your choosing.",
+"Order by describing the worst night of your life. This pint is how it ends.",
+"Mumble filth that isn't filth. \"Moist. Flange. Gusset. And a pint, please.\"",
+"Order with your pants on your head. If anyone asks, it's a medical hat.",
+"Order as your own lawyer. \"My client would like a lager and denies everything.\"",
+"Order in full sobs. Refuse all comfort. Thumbs up when it lands.",
+"Order while a mate frisks you. Keep your hands on the bar.",
+"Announce that you're pregnant, pat the beer belly, and order one for the father.",
+"Ask the pint for consent before the first sip. Wait. Nod respectfully.",
+"Order one pint \"for me\" and tap water \"for the hostage\". Point at a mate."
+];
