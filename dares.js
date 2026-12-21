@@ -169,7 +169,11 @@ const LATE={
 "introduce yourself as the reason they had to change the carpet in here.",
 "tell her your safe word is \"Telford\" and that you say it a lot, mostly on your own.",
 "say \"I should warn you, I'm a lot of man\", then burp a full sentence.",
-"tell her you've got two kidneys, one testicle and a Clubcard, and she can have her pick."
+"tell her you've got two kidneys, one testicle and a Clubcard, and she can have her pick.",
+"ask if she believes in love at first sight, or if you should walk past again without the limp.",
+"tell her your nan's outside in the car with the engine running, so she'll need to decide quickly.",
+"say \"I've got two tickets to paradise.\" Produce two beer mats. \"It's in Oswestry.\"",
+"tell her you're between wives, jobs and trousers."
 ],
 "4": [
 "announce that you're hung like a Shetland pony. Same height. Same smell.",
@@ -181,7 +185,11 @@ const LATE={
 "propose. Full knee, onion ring. When she says no, ask for written feedback.",
 "tell her you're wanted in Wales. Refuse to say what for. Whisper \"livestock\".",
 "offer her a night she'll spend years in counselling trying to describe, then ask for a lift home. To your mum's.",
-"say \"I've had complaints, but never twice from the same person\", and salute."
+"say \"I've had complaints, but never twice from the same person\", and salute.",
+"say your therapist told you to stop doing this. Do it anyway. Cry a bit.",
+"tell her you've been described in court as \"a nuisance with lovely eyes\".",
+"ask her to hold your phone while you're sick. Come back in four seconds. \"False alarm. Marry me.\"",
+"tell her your browser history's been read out at two separate family funerals."
 ],
 "5": [
 "tell her you died at stop nine and only she can see you. Get upset when she talks to you normally.",
@@ -203,7 +211,11 @@ const LATE={
 "lean in, say \"they've found the freezer\", and leave quickly.",
 "introduce your mate as your parole officer. Ask him if you're allowed another drink.",
 "tell them your mate's just come out of a coma and thinks it's 2009. Your mate has to keep it up.",
-"ask if they'd mind checking your back for something. Refuse to say what. Thank them for their bravery."
+"ask if they'd mind checking your back for something. Refuse to say what. Thank them for their bravery.",
+"ask if they'd be willing to swap lives. Read them the terms. Mention the rash.",
+"tell them you're a hygiene inspector and you've just failed yourself.",
+"ask them to settle whether your nipples are level. They may decline. Take it badly.",
+"thank them for the kidney. Pat your side. \"Going strong.\""
 ],
 "4": [
 "confess to a crime so stupid they couldn't possibly report it. Full remorse. Ask them to pray for the pedalo.",
@@ -213,7 +225,11 @@ const LATE={
 "ask them to hide you. When they ask who from, look at your own mate and start running on the spot.",
 "offer them first refusal on your kidney. Haggle. Let them walk away.",
 "deliver a eulogy for your own dignity. Time of death: whenever you walked in.",
-"show them a photo of your mate and ask if they've seen this man's trousers. They're evidence."
+"show them a photo of your mate and ask if they've seen this man's trousers. They're evidence.",
+"tell them the baby's theirs. Point at a mate.",
+"offer to sell them your alibi. It's Tuesday, it's Wrexham, and it's watertight.",
+"tell them you've escaped, that it's lovely out here, and ask what year it is.",
+"ask if they've been charged with anything tonight or if they're still deciding."
 ],
 "5": [
 "break it to them that they've been dead since 1987 and you're here to help them cross over. Be gentle. Point at the fire exit.",
@@ -233,7 +249,11 @@ const LATE={
 "Twerk against the fruit machine until it pays out or somebody pays you to stop.",
 "Phone a mate who isn't here and perform thirty seconds of the noises they never wanted to hear.",
 "Everyone puts one splash of their drink in a glass. You finish it and review it like a wine critic.",
-"Describe your most disgusting ever hangover, in detail, while eating crisps."
+"Describe your most disgusting ever hangover, in detail, while eating crisps.",
+"Do an impression of your own conception. The sound only.",
+"Let the person opposite feed you crisps like a baby bird. Full noises.",
+"Rank everyone in the group by how bad they smell. Get close. Do the research.",
+"Drink the next third of your pint with a straw, on your knees, as a calf."
 ],
 "4": [
 "Swap pants with a mate. The actual pants. Cubicle, handover, never speak of it again.",
@@ -243,7 +263,11 @@ const LATE={
 "Mugshots. Everyone holds up a beer mat with the crime they're most likely to commit. Yours gets passed round the table and signed by strangers as witnesses.",
 "Stand trial for everything you've done tonight. Plead guilty to all of it, on your knees, in tears.",
 "The group writes one word on your arse in eyeliner, in the gents. You find out what it says tomorrow.",
-"The group sends one text from your phone. Anyone except an ex or your boss. You don't get to see it first."
+"The group sends one text from your phone. Anyone except an ex or your boss. You don't get to see it first.",
+"Tell the table your worst sexual failure as a bedtime story. Do the voices. No names.",
+"Everyone gets one question about your body. You answer all of them truthfully.",
+"Put your socks on your hands. They're puppets, they're married, and it's going badly in the bedroom.",
+"The group picks an item of your clothing. It goes on the person who smells worst until closing."
 ],
 "5": [
 "Hold a séance for your last solid poo. Summon it. Ask what it wants. Make peace.",
@@ -307,7 +331,11 @@ const LATE={
 "say \"I don't normally go for men with their own teeth\" and look him up and down.",
 "tell him you've been practising on a pillow, and the pillow left you.",
 "ask him to be the big spoon, the little spoon or the ladle. Explain none of it.",
-"say \"I'm all man\", flex, and let out the smallest fart you can manage."
+"say \"I'm all man\", flex, and let out the smallest fart you can manage.",
+"tell him he's making you question everything, starting with your mortgage.",
+"ask if he'd rate your bum out of ten. Demand a recount.",
+"tell him you've named your sourdough after him. You met him nine seconds ago.",
+"ask him to guess your weight. Then ask if he fancies lifting it."
 ],
 "4": [
 "tell him you'd ruin him, him and his no-claims bonus.",
@@ -315,7 +343,11 @@ const LATE={
 "tell him you've got handcuffs, a warrant and a Travelodge booked under the name of Clive.",
 "propose with a hula hoop crisp. If he says yes, you're engaged until closing.",
 "say \"I'm wanted for crimes of passion.\" Hold his gaze. \"And for shoplifting a ham.\"",
-"tell him you'd do things to him that would void the warranty."
+"tell him you'd do things to him that would void the warranty.",
+"tell him you'd leave your wife for him. You haven't got a wife. You'd get one, just to leave her.",
+"read him a love poem you've written on a napkin. It must rhyme \"thighs\" with \"meat and potato pies\".",
+"tell him he's the reason they've put the sprinklers on standby.",
+"ask his mates for his hand in marriage. Offer them a goat and your Nectar points."
 ],
 "5": [
 "tell him you've been dead for 200 years and he's the first man you've fancied since the Napoleonic Wars.",
