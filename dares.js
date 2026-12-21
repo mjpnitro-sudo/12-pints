@@ -13,6 +13,34 @@ const BASE=[
 ["Claremont Social Tap",140,-2.756247,52.708016,"#f0b400","glasses","Networking event. Stand up and give a TED talk called \"What 11 pints taught me about B2B sales, and why I soiled myself\". Take questions from strangers. Hand out beer mats as business cards."],
 ["Albert's Shed",0,-2.75754,52.708287,"#4a9c3c","shed","Give a eulogy for whoever went home first. They were taken too soon, by weakness. Include their three most disgusting moments. Somebody has to actually cry."]];
 const DECKS={
+treason:{t:"Act of treason",c:"#ff5c9f",lead:"",foot:"",out:[["Committed it",20],["Bottled it",-10]],d:[
+"Defect to Wales. Announce it to the pub, shake every mate's hand and walk out. Come back in and say they weren't taking on.",
+"Stand up and declare that Telford is better than Shrewsbury. Give three reasons. Mean all of them.",
+"Renounce your best mate in public. Read out the charges, then appoint his replacement from the next table.",
+"Swear allegiance to a beer mat. Hand on heart, full ceremony. That's your king now.",
+"Sell out a mate. Go up to a stranger, say \"it was him\", point, and sit back down.",
+"Sing the national anthem, but every word is \"baa\".",
+"Cancel Christmas by royal decree. Stand on ceremony, tear something up, take no questions.",
+"Overthrow whoever's winning. Take their seat, their coat and their name until the next pub.",
+"Tell the whole pub that gravy is overrated. Hold your ground for one full minute.",
+"Surrender your table to the table next to you. Get the treaty signed on a beer mat.",
+"Declare your chair an independent country. Passport checks on anyone who comes near it.",
+"Tell a stranger you've got documents proving Yorkshire puddings are French.",
+"Abdicate. Full speech, wobbling lip, all for the love of a pork pie.",
+"Swap sides. Sit with some strangers, point at your mates and say \"I've never met those men.\"",
+"Assassinate a mate with an imaginary blowpipe from across the pub. He dies properly. You cry at the funeral.",
+"Plan a coup. Whisper a different secret plot to every mate, then deny all of it.",
+"Film a hostage video. You want pork scratchings and safe passage to Oswestry. Group chat only.",
+"Knight a stranger with a straw. Give them Herefordshire.",
+"Ring a mate who isn't here, say \"the King's in the fishpond\", and hang up.",
+"Try to sell the English Bridge to a stranger. Private sale, one careful owner. Don't take any actual money.",
+"Give the nation's Christmas message with your trousers rolled up to your thighs.",
+"Leak a state secret. Tell a stranger the worst thing you've ever done in a caravan.",
+"Plant a sock on somebody else's table and claim it for your people. Ask nicely for it back.",
+"Pledge your firstborn to Telford. Seal it by kissing a mate's shoe.",
+"Turn informant. Give a mate a full debrief on everyone's bowel movements today, in a trench-coat voice.",
+"Lead a mutiny against the next pub. Rousing speech, one demand, total collapse."
+]},
 girl:{t:"Go up to a girl",s:"Doomed chat-up lines",c:"#ff5c9f",lead:"Go up to a girl and",foot:"One go, then leave her in peace. Hanging about means you buy the round.",out:[["She laughed",15],["Blanked",20],["Got her number",30],["Bottled it",-10]],d:[
 "mumble complete nonsense for ten seconds, laugh at your own joke, wipe away a tear and leave.",
 "tell her you're on work experience. You're not sure what as. It's going really well.",
@@ -156,8 +184,78 @@ const ORDERS=[
 const ROUTE=[[-2.749607,52.703829,1],[-2.749358,52.703788],[-2.748586,52.704128],[-2.748677,52.704556],[-2.749437,52.705236],[-2.749301,52.705515,1],[-2.749471,52.705406],[-2.749789,52.706051],[-2.750379,52.706371,1],[-2.751117,52.706548],[-2.751253,52.706765],[-2.751003,52.707241],[-2.751264,52.707472,1],[-2.751718,52.708009],[-2.751923,52.707934,1],[-2.752138,52.707866],[-2.752638,52.70809],[-2.75266,52.708281,1],[-2.752853,52.707907],[-2.752751,52.707553,1],[-2.752354,52.707071],[-2.752422,52.706765],[-2.752626,52.706629,1],[-2.752819,52.706582],[-2.753443,52.706752],[-2.754068,52.706677],[-2.755532,52.706847],[-2.756076,52.706731,1],[-2.755532,52.706847,1],[-2.756076,52.706731],[-2.757279,52.706887],[-2.756644,52.707377],[-2.756712,52.707819],[-2.756247,52.708016,1],[-2.756678,52.707866],[-2.757075,52.70826],[-2.75754,52.708287,1]];
 
 // Later stages. Stage 1 is stops 1 to 3, stage 2 is 4 to 6, stage 3 is 7 to 9, stage 4 is 10 onwards, stage 5 is the ghosts, unlocked after the last stop
-const STAGES=[["Warm-up","Nobody's been arrested yet"],["Messy","Standards are slipping"],["Feral","Dares get filthy. Points double."],["Criminal","No survivors. Points triple."],["Spirits","You're all dead. Everybody sinks a pint of holy water from the tap, then the devil takes over. Points times five."]];
+const STAGES=[["Warm-up","Nobody's been arrested yet"],["Messy","Standards are slipping"],["Feral","It gets filthy. Points double."],["Criminal","No survivors. Points triple."],["Spirits","You're all dead. Everybody sinks a pint of holy water from the tap, then the devil takes over. Points times five."]];
 const LATE={
+"treason":{
+"3": [
+"Give the King's Christmas speech while desperately trying not to soil yourself. You don't make it to the end.",
+"Swear allegiance to a mate's arse. Kneel, hand on heart, keep eye contact with it throughout.",
+"Salute your own crotch and hum it the national anthem. Second verse if anybody claps.",
+"Confess to a mate that you've been seeing his mum, for the good of the realm. He has to forgive you and call you Dad.",
+"Seduce the nuclear codes out of a mate. Lap, whispering, the lot. He cracks.",
+"Get searched for state secrets. A mate checks your coat, shoes and socks. He finds a crisp. Explain the crisp.",
+"Launch your knob like a warship. Name it after a battle, wish it luck, smash an imaginary bottle.",
+"There's a royal birth. You're in labour, a mate's the midwife, the heir is your coat. Swear throughout.",
+"Offer the next table your sock as a white flag, then list your war crimes. They're all toilets.",
+"Defect to a stranger's table and offer them everything you know. All you know is who's got piles.",
+"Turn double agent. Agree with both sides of the next argument, then kiss both of them on the forehead.",
+"Declare war on a mate's bollocks. Formal letter, read aloud, with a deadline.",
+"Announce the state funeral of your dignity. Slow march to the bar. Your mates carry you if they're able.",
+"Introduce your left bollock to the table as the rightful heir. The right one takes it badly.",
+"Do your sex face for ten seconds. Your mates vote on which animal just died.",
+"Give a mate a lap dance on behalf of the French. He has to look like he's filling in a tax return.",
+"Describe your last proper shit like a football commentator. Extra time. Penalties.",
+"Tell the table your three worst sexual performances, as medals. Bronze first.",
+"Hump the nearest chair like it owes you money. Stop, apologise to it, buy it a crisp.",
+"Tell a mate's armpit that you love it. Get close. Mean it.",
+"Read your last sent text out loud in the voice of a man mid-orgasm.",
+"Defect to the dogs. Hands and knees, sniff a mate's leg, cock yours at the table. Nothing comes out."
+],
+"4": [
+"You're on trial for an affair with the King's horse. Don't deny it. Say she understood you.",
+"Be hanged, drawn and quartered. You narrate each organ as it comes out. Save the bollocks for last.",
+"Fake an orgasm to the national anthem at your own table. Start quiet. Finish with a salute.",
+"Marry your arse to a bar stool. Vows, first kiss, a mate objects.",
+"Hold a press conference and apologise to the nation for what you did to that toilet. Take questions. Blame a mate.",
+"Crown yourself King of Shropshire. Pants for a crown. First decree: your mates bow to your crotch until the next pub.",
+"Beg the next table for asylum. Your mates have done things to you. Be specific and disgusting.",
+"Get interrogated by two mates for sixty seconds about where the microfilm is. Crack. It's up your arse.",
+"Betray every mate at once. One filthy invented secret each, read out like the shipping forecast.",
+"Write your last will on a beer mat. Leave your pants to a bloke on the next table and read him his bit.",
+"Attempt regime change on your trousers. Belt off, waistband to your nipples, rule until the next pub.",
+"Your knob has applied for independence. Do both sides of the negotiation. It wants fishing rights.",
+"Plead insanity. Make your case to a stranger using only the words \"moist\", \"Your Honour\" and \"Greggs\".",
+"Smuggle a beer mat out of the pub between your arse cheeks, clothes on. Declare it at the door. Hand it back.",
+"Your arse has been elected Prime Minister. It gives its first speech now. You do the voice.",
+"Name your knob, your bollocks and your arsehole after the last three kings. Introduce the family.",
+"Full orgasm. Your table. Shout \"FOR ENGLAND\" at the end.",
+"Tell the filthiest thing you've ever done. If your mates have heard it, tell a worse one.",
+"Ride a mate round the table like a stolen horse. You're both naked in this story. Say so.",
+"Ring a mate who bottled tonight. Breathe heavily. Whisper \"traitor\". Hang up.",
+"Give birth to your pint. Legs up, screaming, mates holding your hands. It's got your eyes.",
+"Dirty talk to a kebab that isn't here yet. Tell it exactly what's going to happen.",
+"Get spanked with a beer mat by the mate you've wronged most. Six of the best. Say \"thank you, Your Majesty\".",
+"Act out losing your virginity using two crisps. Real running time.",
+"Make love to the pub carpet with your eyes only. Finish. Light an imaginary fag.",
+"Every mate gets one question about your knob. You have to answer under oath.",
+"T-shirt over your head, belly out. It's the new king's face. It has a lot to say, and it's all filth.",
+"Forehead to forehead with a mate. Whisper the most disgusting sentence you can build. First to laugh is the traitor."
+],
+"5": [
+"You're a traitor who was executed in this town in 1283 and you're still livid. Haunt the next table. Ask what year it is.",
+"Sign your soul over to Satan on a beer mat. Read the small print out loud. It's all about your arse.",
+"Your severed head's still talking. A mate holds it by the hair while you curse everyone's bollocks in turn.",
+"Raise an army of the dead against Telford. Recruit three strangers. One has to say yes.",
+"Grass the devil up to God. On your knees, out loud, including what he made you do with the pint glass.",
+"Satan's sacked you. Beg for your job back and list the depraved things you did for that man.",
+"Possess a mate. He says whatever you whisper in his ear, to whoever's nearest. Make it filthy, and about yourself.",
+"Get exorcised. Your mates chant. The demon's in your bollocks and it won't go quietly.",
+"You died on the job. Show us the position. Now haunt it.",
+"Your ghost can only speak in sex noises. Order a tap water.",
+"Hell's got a dress code. Pants outside your trousers until closing.",
+"The devil wants a sacrifice. Offer him a mate's knob and make the sales pitch."
+]
+},
 "girl": {
 "3": [
 "tell her you've been told you kiss like a Dyson. Let that sit. Offer no clarification.",
@@ -184,7 +282,6 @@ const LATE={
 "confess that you've wet yourself a bit. Point out it's mostly beer. Ask if that changes anything.",
 "propose. Full knee, onion ring. When she says no, ask for written feedback.",
 "tell her you're wanted in Wales. Refuse to say what for. Whisper \"livestock\".",
-"offer her a night she'll spend years in counselling trying to describe, then ask for a lift home. To your mum's.",
 "say \"I've had complaints, but never twice from the same person\", and salute.",
 "say your therapist told you to stop doing this. Do it anyway. Cry a bit.",
 "tell her you've been described in court as \"a nuisance with lovely eyes\".",
