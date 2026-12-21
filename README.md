@@ -1,1 +1,7 @@
-# 12-pints
+# 12 Pints of Christmas
+
+A live pub crawl game: map, pint scores, dares and an order tracker. Plain files, no build step, served by GitHub Pages.
+
+Scores live in a free Firebase Realtime Database. The first time you open the site it walks you through connecting one, then gives you an invite link. Don't put the invite link in this repo: anyone who has it can edit scores and see shared locations.
+
+Dares are in `dares.js`.
