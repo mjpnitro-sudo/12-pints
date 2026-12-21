@@ -33,15 +33,18 @@ const COLS=["players","log","dares","state","pubs","loc"],HOST=/^[a-z0-9-]+(\.[a
 let room=null,host=null,es=null,Q={},sending=false,beat=0,opened=false,noSig=false;
 const q=new URLSearchParams(location.hash.slice(1));if(/^[A-Za-z0-9]{16,40}$/.test(q.get("r")||"")&&HOST.test(q.get("d")||"")){room=q.get("r");host=q.get("d")}
 const root=()=>`https://${host}/rooms/${room}`,link=()=>`${location.origin}${location.pathname}#r=${room}&d=${host}`;
-const save=()=>{ls.set("c12"+(room||"solo"),JSON.stringify({D,Q}))},load=()=>{try{const x=JSON.parse(ls.get("c12"+(room||"solo"))||"{}");for(const c of COLS)D[c]=x.D?.[c]||{};Q=x.Q||{}}catch{}};
+const lk=()=>"c12"+(room||"solo"),save=()=>ls.set(lk(),JSON.stringify({D})),saveQ=()=>ls.set(lk()+"q",JSON.stringify(Q)),load=()=>{try{const x=JSON.parse(ls.get(lk())||"{}");for(const c of COLS)D[c]=x.D?.[c]||{};Q={...x.Q,...JSON.parse(ls.get(lk()+"q")||"{}")}}catch{}};
 function apply(path,data){const s=path.split("/").filter(Boolean);
   if(!s.length){for(const c of COLS)D[c]=data?.[c]||{};for(const c of COLS)for(const id in D[c])D[c][id]={...D[c][id],id}}
   else if(s.length===1){if(COLS.includes(s[0])){D[s[0]]=data||{};for(const id in D[s[0]])D[s[0]][id]={...D[s[0]][id],id}}}
   else if(COLS.includes(s[0])){const c=D[s[0]];if(s.length===2){if(data===null)delete c[s[1]];else c[s[1]]={...data,id:s[1]}}else if(s.length===3){const o={...(c[s[1]]||{id:s[1]})};if(data===null)delete o[s[2]];else o[s[2]]=data;c[s[1]]=o}}}
-async function put(col,id,data){let b=null;if(data){b={...data};delete b.id}const path=col+"/"+id;apply(path,b);if(room){Q[path]=b;flush()}save();draw();return true}
+async function put(col,id,data){let b=null;if(data){b={...data};delete b.id}const path=col+"/"+id;apply(path,b);if(room){Q[path]=b;saveQ();flush()}save();draw();return true}
 async function flush(){if(sending||!room)return;sending=true;
-  try{for(let p;(p=Object.keys(Q)[0])!==undefined;){const b=Q[p],x=await fetch(root()+"/"+p+".json",{method:b===null?"DELETE":"PUT",body:b===null?undefined:JSON.stringify(b)});
-      if(x.status===401||x.status===403){mode="locked";break}if(!x.ok&&x.status>=500)throw 0;if(!x.ok)toast("One update was refused and wasn't saved.");if(Q[p]===b)delete Q[p];else{const n=Q[p];delete Q[p];Q[p]=n}save()}}
+  // everything waiting goes in one write; if that's refused, retry one at a time so one bad entry can't sink the rest
+  try{let one=false;for(let ks;(ks=Object.keys(Q)).length;){if(one)ks=ks.slice(0,1);const b={};for(const k of ks)b[k]=Q[k];
+      const x=await fetch(root()+".json",{method:"PATCH",body:JSON.stringify(b)});
+      if(x.status===401||x.status===403){mode="locked";break}if(!x.ok&&(x.status>=500||x.status===429))throw 0;if(!x.ok&&ks.length>1){one=true;continue}if(!x.ok)toast("One update was refused and wasn't saved.");
+      for(const k of ks)if(Q[k]===b[k])delete Q[k];saveQ();save()}}
   catch{noSig=true;setTimeout(flush,4000);sending=false;return draw()}noSig=false;sending=false;draw()}
 function connect(){if(!room){mode="local";load();rebuild();draw();return}
   es?.close();es=new EventSource(root()+".json");beat=Date.now();
@@ -231,7 +234,7 @@ const A={
   editPub(d){pubI=+d.i;$("eT").textContent="Edit "+PUBS[pubI][0];$("eName").value=PUBS[pubI][0];$("eSkip").checked=!!PUBS[pubI].skip;$("dPub").showModal()},
   dragPub(){$("dPub").close();tab="map";view=drag=pubI;fly(pubI);toast("Drag the pub to where it should be.")},
   addPub(){const i=PUBS.length;if(!map||i>=40)return;const c=map.getCenter();put("pubs","n"+i,{name:"Extra pub",lng:+c.lng.toFixed(6),lat:+c.lat.toFixed(6)});rebuild();tab="map";view=i;A.editPub({i})},
-  async nuke(){ask("Delete everything?","The crew, scores, dares and locations are deleted for everyone.","Delete it",async()=>{Q={};try{const x=await fetch(root()+".json",{method:"DELETE"});if(!x.ok)throw 0;apply("/",null);save();draw();toast("All gone.")}catch{toast("That didn't work. Check your signal.")}})},
+  async nuke(){ask("Delete everything?","The crew, scores, dares and locations are deleted for everyone.","Delete it",async()=>{Q={};saveQ();try{const x=await fetch(root()+".json",{method:"DELETE"});if(!x.ok)throw 0;apply("/",null);save();draw();toast("All gone.")}catch{toast("That didn't work. Check your signal.")}})},
   solo(){$("setup").hidden=true;boot()},async rules(){try{await navigator.clipboard.writeText($("rules").textContent);$("rMsg").textContent="Copied."}catch{$("rMsg").textContent="Press and hold the text to copy it."}},
   who(d){who=d.id},sort(d){sort=d.s},target(d){target=d.id},me(d){me=who=d.id;ls.set("me12",me);if($("dJoin").open)$("dJoin").close();if(D.players[me]?.rsvp==="ask")joinForm(D.players[me])},bulk(){$("bN").value="";$("dBulk").showModal()},lobby(){lob=true;$("lobby").scrollTop=0},look(){lob=false},
   src(d){put("state","settings",{...(D.state.settings||{}),src:d.v})},
