@@ -7,8 +7,8 @@ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let D={players:{},log:{},dares:{},state:{},pubs:{},loc:{}},PUBS=BASE,mode="wait",me=ls.get("me12"),tab="map",view=null,who=null,sort="pints",target="",edit=null,openP=null,allRap=false,timer,undoFn,askFn,shownCard=null,rolling=false;const seen=new Set;
 
 /* ---------- data ---------- */
-function rebuild(){const o=D.pubs||{};PUBS=BASE.map((p,i)=>{const e=o["n"+i];if(!e)return p;const q=[...p];q[0]=e.name||p[0];if(Number.isFinite(e.lng)&&Number.isFinite(e.lat)){q[2]=e.lng;q[3]=e.lat;q.moved=true}q.skip=!!e.skip;return q});
-  for(let i=12;i<40&&o["n"+i];i++){const e=o["n"+i],q=[e.name||"Extra pub",0,+e.lng||BASE[0][2],+e.lat||BASE[0][3],["#e2467c","#1590b0","#f0b400"][i%3],"tap",DECKS.feral.d[i%DECKS.feral.d.length]];q.moved=true;q.skip=!!e.skip;PUBS.push(q)}}
+const routeKeys=()=>{const l=D.state.route?.list;return(typeof l==="string"&&l?l:TONIGHT).split(",")},pubOf=k=>{const e=D.pubs["k"+k],b=BASE[k]||EXTRA[k];if(!b&&!e)return null;const q=b?[...b]:[e.name||"Extra pub",0,BASE[0][2],BASE[0][3],"#e2467c","tap",DECKS.feral.d[3]];if(e){q[0]=e.name||q[0];if(Number.isFinite(e.lng)&&Number.isFinite(e.lat)){q[2]=e.lng;q[3]=e.lat;q.moved=true}}q.key=String(k);return q},offRoute=()=>{const on=routeKeys();return[...BASE.keys(),...Object.keys(EXTRA),...Object.keys(D.pubs).filter(k=>k[0]==="k").map(k=>k.slice(1))].map(String).filter((k,i,a)=>a.indexOf(k)===i&&!on.includes(k)&&pubOf(k))};
+function rebuild(){const L=routeKeys().map(pubOf).filter(Boolean);PUBS=L.length?L:BASE.map((_,i)=>pubOf(i))}
 const stageOf=i=>i<1?1:i<4?2:i<8?3:4,MULT=[1,1,2,3,5],nowStage=()=>cur().spirits?5:stageOf(pubNow()),ev=()=>D.state.event||{},src=()=>D.state.settings?.src||"mix",begun=()=>!!ev().started;
 const ours=k=>Object.values(D.dares).filter(x=>x.type===k).sort((a,b)=>a.at-b.at),oursNow=k=>ours(k).filter(x=>(x.lvl|0)<=nowStage());
 const nextPub=i=>{for(let j=i+1;j<PUBS.length;j++)if(!PUBS[j].skip)return j;return -1};
@@ -26,7 +26,7 @@ function stats(){
     else if(l.kind==="fine"){s.pts+=l.pts===5?5:-5;if(l.pts!==5)s.fines++}
     else if(l.kind==="order"){if(l.res==="done"){s.pts+=10;s.ord++}else if(l.res){s.pts-=5;s.fail++}}
     else if(l.kind==="group"){if(l.res){s.pts-=5;s.fail++}}
-    else if(l.kind==="sab"||l.kind==="accuse")s.pts+=l.pts|0;
+    else if(l.kind==="sab"||l.kind==="accuse"||l.kind==="adj")s.pts+=l.pts|0;
     else if(l.kind==="nom"){if(S[l.by])S[l.by].noms++;if(l.res){s.pts+=l.pts|0;if(l.res!=="done")s.fail++}}
     else if(l.res){const n=Number.isFinite(l.pts)?l.pts:l.res==="done"?15:-5;s.pts+=n;if(!s.act[l.pub]||l.res==="done")s.act[l.pub]=l.res;if(l.res==="done"){if(l.deck==="order")s.ord++;else s.done++}else s.fail++}}
   return S}
@@ -52,7 +52,7 @@ async function flush(){if(sending||!room)return;sending=true;
 function connect(){if(!room){mode="local";load();rebuild();draw();return}
   es?.close();es=new EventSource(root()+".json");beat=Date.now();
   const got=e=>{const was=pubNow();beat=Date.now();const m=JSON.parse(e.data);if(!m)return;if(e.type==="patch")for(const k in m.data)apply(m.path+"/"+k,m.data[k]);else apply(m.path,m.data);for(const p in Q)apply(p,Q[p]);
-    const first=mode!=="live";mode="live";save();rebuild();draw();stageUp();if(first&&!opened){opened=true;fly(pubNow(),0);if(!D.players[me]&&begun()&&everyone().length&&!document.querySelector("dialog[open]"))joinForm()}incoming();dealt();if(watch===null&&locOn()&&!document.hidden)startLoc();follow();if(!first&&was!==pubNow()&&view===null)fly(pubNow(),1400)};
+    const first=mode!=="live";mode="live";save();rebuild();draw();stageUp();if(first&&!opened){opened=true;fly(pubNow(),0);if(!D.players[me]&&begun()&&everyone().length&&!document.querySelector("dialog[open]"))joinForm()}incoming();dealt();keep();if(watch===null&&locOn()&&!document.hidden)startLoc();follow();if(!first&&was!==pubNow()&&view===null)fly(pubNow(),1400)};
   es.addEventListener("put",got);es.addEventListener("patch",got);es.addEventListener("keep-alive",()=>beat=Date.now());es.addEventListener("cancel",()=>{mode="locked";draw()});
   es.onerror=()=>{if(mode==="live")mode="wait";draw()};flush()}
 addEventListener("visibilitychange",()=>{if(!document.hidden&&room)connect()});addEventListener("online",()=>room&&connect());
@@ -88,7 +88,7 @@ $("snow").innerHTML=calm?"":Array.from({length:22},(_,i)=>`<i style="left:${(i*3
 /* ---------- the real map: MapLibre with OpenFreeMap tiles ---------- */
 const LEGS=[];{let c=[];for(const r of ROUTE){c.push([r[0],r[1]]);if(r[2]&&c.length>1){LEGS.push(c);c=[[r[0],r[1]]]}}}
 const smooth=c=>{const o=[];for(let i=0;i<c.length-1;i++){const a=c[Math.max(0,i-1)],b=c[i],d=c[i+1],e=c[Math.min(c.length-1,i+2)];for(let t=0;t<1;t+=.125)o.push([0,1].map(k=>.5*(2*b[k]+(d[k]-a[k])*t+(2*a[k]-5*b[k]+4*d[k]-e[k])*t*t+(3*b[k]-a[k]-3*d[k]+e[k])*t*t*t)))}o.push(c[c.length-1]);return o};
-const routeData=()=>{const F=[];for(let i=0;i<PUBS.length-1;i++){const a=PUBS[i],b=PUBS[i+1];if(b.skip&&b.moved)continue;F.push({type:"Feature",properties:{i},geometry:{type:"LineString",coordinates:i<11&&!a.moved&&!b.moved?smooth(LEGS[i]):[[a[2],a[3]],[b[2],b[3]]]}})}return{type:"FeatureCollection",features:F}};
+const routeData=()=>{const F=[];for(let i=0;i<PUBS.length-1;i++){const a=PUBS[i],b=PUBS[i+1];F.push({type:"Feature",properties:{i},geometry:{type:"LineString",coordinates:LEGS[a.key]&&+b.key===+a.key+1&&!a.moved&&!b.moved?smooth(LEGS[a.key]):[[a[2],a[3]],[b[2],b[3]]]}})}return{type:"FeatureCollection",features:F}};
 let map=null,ready=false,marks=[],crewM={},drag=null;
 const BLANK={version:8,sources:{},layers:[{id:"bg",type:"background",paint:{"background-color":"#d3142f"}}]};
 function addRoute(){if(map.getSource("route"))return;ready=false;map.addSource("route",{type:"geojson",data:routeData()});const L=(id,paint,x)=>map.addLayer({id,type:"line",source:"route",layout:{"line-cap":x?"butt":"round","line-join":"round"},paint});
@@ -106,7 +106,7 @@ function paintMap(){if(!map)return;const S=stats(),n=pubNow(),sel=at(),kk=JSON.s
   if(kk!==key){key=kk;marks.forEach(m=>m.remove());marks=PUBS.map((p,i)=>{const e=document.createElement("button");e.className="pubm"+(i===n?" now":"")+(i===n||i===sel?" on":"")+(p.skip?" skip":"");e.innerHTML=`<div class="in">${pub(p,i)}</div>`;e.style.zIndex=i===n||i===sel?3:1;
       e.onclick=ev=>{ev.stopPropagation();if(drag===i)return;view=i===pubNow()?null:i;fly(i);draw()};
       const m=new maplibregl.Marker({element:e,anchor:"bottom",draggable:drag===i}).setLngLat([p[2],p[3]]).addTo(map);e.setAttribute("aria-label",p[0]);
-      if(drag===i)m.on("dragend",()=>{const l=m.getLngLat();drag=null;put("pubs","n"+i,{...(D.pubs["n"+i]||{}),name:PUBS[i][0],lng:+l.lng.toFixed(6),lat:+l.lat.toFixed(6)});toast("Pin moved.")});return m});
+      if(drag===i)m.on("dragend",()=>{const l=m.getLngLat();drag=null;put("pubs","k"+PUBS[i].key,{...(D.pubs["k"+PUBS[i].key]||{}),name:PUBS[i][0],lng:+l.lng.toFixed(6),lat:+l.lat.toFixed(6)});toast("Pin moved.")});return m});
     if(ready){map.getSource("route").setData(routeData());map.setFilter("r3",["<",["get","i"],n])}}
   const now=Date.now(),W={},by={};for(const p of out()){const l=D.loc[p.id];if(l&&now-l.at<1200000&&l.pub>=0&&PUBS[l.pub])(by[l.pub]??=[]).push(p);else if(l&&now-l.at<1200000&&Number.isFinite(l.lat)&&Number.isFinite(l.lng))W["p"+p.id]={at:[l.lng,l.lat],h:`<div class="solo">${glass(p,S[p.id].pints)}<b>${esc(p.name)}${now-l.at>180000?", "+Math.round((now-l.at)/60000)+" min ago":""}</b></div>`,a:"center"};
     else{const i=S[p.id].last??Math.min(PUBS.length-1,p.joined|0);(by[i]??=[]).push(p)}}
@@ -176,6 +176,7 @@ function line(l){const n=l.p?`<strong>${nm(l.p)}</strong>`:"",t=esc(textOf(l));
   if(l.kind==="order")return n+(l.res==="done"?" ordered like this: ":" bottled this order: ")+esc(l.text);
   if(l.kind==="fine")return n+(l.pts===5?" earned 5: ":" was fined 5: ")+esc(l.text);
   if(l.kind==="sab")return l.res==="done"?n+" was the saboteur at "+esc(PUBS[l.pub][0])+" and got away with it":n+" was the saboteur. Caught by "+nm(l.by);
+  if(l.kind==="adj")return n+" got "+sg(l.pts)+(l.by?" from "+nm(l.by):"");
   if(l.kind==="accuse")return n+(l.hit?" caught the saboteur":" wrongly accused "+nm(l.who));
   if(l.kind==="nom")return nm(l.by)+" nominated "+n+(l.res?l.res==="done"?", who did it: ":", who refused: ":": ")+t;
   if(l.kind==="group")return l.res?n+" lost: "+t:"Everyone: "+t;
@@ -189,9 +190,9 @@ function vScore(S){const A=Object.values(S);if(!A.length)return `<section><h2>No
   ${aw?`<section style="background:var(--beer)"><h2>Awards so far</h2><div class="aw">${aw}</div></section>`:""}
   <section style="background:var(--pink)"><div class="hd"><h2>Rap sheet</h2><button data-a="fine">Grass someone up</button></div>${F.length?`<ul>${F.slice(0,allRap?1e4:8).map(l=>`<li><span>${line(l)}<time>${new Date(l.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}, ${esc(PUBS[l.pub]?.[0])}</time></span><button class="link" data-a="del" data-id="${esc(l.id)}">Remove</button></li>`).join("")}</ul>${F.length>8?`<button data-a="rap">${allRap?"Show less":"Show all "+F.length}</button>`:""}`:"<p>No crimes yet. Embarrassing.</p>"}</section>`}
 function vCrew(S){const L=crew();return `<section><div class="hd"><h2>Crew</h2><div class="row">${room?`<button class="beer" data-a="invite">Invite</button>`:""}<button data-a="join">Add</button></div></div><div>${L.map(p=>`<div class="p cr">${glass(p,S[p.id].pints)}<div><strong style="font-size:20px">${esc(p.name)}</strong>${p.id===me?" (you)":""}<div class="small">${p.home?"Gone home":located().includes(p)&&D.loc[p.id].pub>=0?"At "+esc(PUBS[D.loc[p.id].pub]?.[0])+" now":S[p.id].last!=null?"Last seen at "+esc(PUBS[S[p.id].last][0]):"No pints yet"}</div></div><div class="row"><button class="link" data-a="edit" data-id="${esc(p.id)}">Edit</button>${p.id===me||!D.players[me]?"":pend(p.id)?`<button class="beer" data-a="valid" data-id="${esc(pend(p.id).id)}">Validate</button>`:`<button data-a="pintfor" data-id="${esc(p.id)}">+ Pint</button>`}</div></div>`).join("")||"<p>Nobody yet.</p>"}</div>${asked().length?`<h3>Still to answer</h3><p>${asked().map(p=>`<button class="link" data-a="edit" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(" ")}</p>`:""}</section>
+  <section style="background:var(--beer)"><h2>Settings</h2><p>Change the route, fix the scores, move everyone to a different pub.</p><button data-a="settings">Open settings</button></section>
   <section style="background:var(--ice)"><h2>Location</h2><p>Works out which pub you're in and shows it to everyone with the link. When half of you reach the next pub, the game moves on by itself. It updates whenever you open the app, but phones don't let it run in the background.</p><button data-a="loc">${watch!==null?"Turn mine off":"Turn mine on"}</button></section>
-  ${installed?"":vInstall()}<section style="background:var(--beer)"><details><summary>Change the route</summary><ul>${PUBS.map((p,i)=>`<li><span>${i+1}. ${esc(p[0])}${p.skip?" (skipping)":""}</span><button class="link" data-a="editPub" data-i="${i}">Edit</button></li>`).join("")}</ul><button data-a="addPub">Add a pub</button></details></section>
-  <section><details><summary>Admin</summary><div class="row" style="margin-top:14px"><button data-a="lobby">Sign-up page</button><button data-a="bulk">Add a list of names</button><button data-a="wipe">Start again</button></div></details></section>`}
+  ${installed?"":vInstall()}`}
 const when=()=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(ev().date||"");return m?new Date(+m[1],m[2]-1,+m[3],18,0):null};
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),installed=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches;
 function vLobby(){const all=everyone(),IN=crew(),qs=asked(),no=all.filter(p=>p.rsvp==="no"),m=D.players[me],t=when(),ms=t?t-Date.now():0,dd=Math.floor(ms/864e5),hh=Math.floor(ms/36e5)%24,mm=Math.floor(ms/6e4)%60;
@@ -216,9 +217,9 @@ let lob=null;function draw(){if(!$("setup").hidden)return;rebuild();const showLo
   $("status").innerHTML=mode==="locked"?"The database is refusing us. Check the rules were pasted in.":(mode==="local"?"This phone only. ":noSig&&late?`No signal, ${late} saved for later. `:mode==="wait"?"Connecting… ":"")+(F?line(F):"Stop "+(n+1)+", "+esc(PUBS[n][0]));
   $("status").style.cssText="white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
   set($("here"),hereBar());$("here").hidden=!$("here")._h;paintMap();
-  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));{const n=D.players[me]?waiting().length+claims().length:0;$("tabMap").innerHTML="Map"+(n?`<b class="dot">${n}</b>`:"")}
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===(tab==="set"?"crew":tab)));{const n=D.players[me]?waiting().length+claims().length:0;$("tabMap").innerHTML="Map"+(n?`<b class="dot">${n}</b>`:"")}
   $("tabT").innerHTML="Treason"+(sabNow()?`<b class="dot">!</b>`:"");$("panel").hidden=tab==="map";$("card").style.visibility=tab==="map"?"":"hidden";
-  set($("card"),cardV(S));if(tab!=="map")set($("panel"),{treason:vTreason,score:vScore,crew:vCrew}[tab](S));drawCard()}
+  set($("card"),cardV(S));if(tab!=="map")set($("panel"),{set:vSet,treason:vTreason,score:vScore,crew:vCrew}[tab](S));drawCard()}
 
 /* ---------- actions ---------- */
 function pool(k,st=nowStage()){const c=[],o=src();if(o!=="claude")for(const x of oursNow(k))c.push([x.text,3]);
@@ -240,8 +241,8 @@ async function dealAll(i){if(i<0||D.state.deal?.round===cur().round&&D.state.dea
 async function dealSpirits(r){const i=pubNow();for(const p of out())if(!D.log[aid(p.id,i,r)])await dealTo(p,i,r);await put("state","deal",{round:cur().round,pub:i,sr:r,at:Date.now()})}
 const roundUp=()=>{const n=pubNow();if(!cur().spirits&&out().length&&!slack(n).length)dealAll(nextPub(n))};
 function topUp(){const x=D.state.deal,p=D.players[me];if(mode!=="live"||!begun()||!x||x.round!==cur().round||x.sr||cur().spirits||!out().includes(p)||(p.joined|0)>x.pub||x.pub<pubNow())return;const k=x.round+"_"+x.pub+"_"+me;if(ls.get("top12")===k)return;if(mineAt(me,x.pub))return ls.set("top12",k);if(Date.now()-x.at<8000)return;ls.set("top12",k);dealTo(p,x.pub)}
-setInterval(topUp,4000);
-const VER=12;async function fresher(){if(document.hidden||document.querySelector("dialog[open]")||Object.keys(Q).length)return;try{const v=+(await(await fetch("sw.js?t="+Date.now(),{cache:"no-store"})).text()).match(/12pints-v(\d+)/)[1];if(v>VER&&ls.get("rel12")!==String(v)){ls.set("rel12",String(v));location.reload()}}catch{}}
+setInterval(topUp,4000);setInterval(()=>keep(),13000);
+const VER=13;async function fresher(){if(document.hidden||document.querySelector("dialog[open]")||Object.keys(Q).length)return;try{const v=+(await(await fetch("sw.js?t="+Date.now(),{cache:"no-store"})).text()).match(/12pints-v(\d+)/)[1];if(v>VER&&ls.get("rel12")!==String(v)){ls.set("rel12",String(v));location.reload()}}catch{}}
 document.addEventListener("visibilitychange",fresher);setInterval(fresher,120000);
 let dealSeen="";
 function dealt(){const x=D.state.deal;if(!x||x.round!==cur().round||(x.sr?!cur().spirits:x.pub!==nextPub(pubNow())))return;const k=x.round+x.pub+"s"+(x.sr||0);if(dealSeen===k)return;if(document.querySelector("dialog[open]")||rolling)return;dealSeen=k;if(Date.now()-x.at<600000)showDeal()}
@@ -249,6 +250,14 @@ function showDeal(){drawDeal();$("dDeal").showModal();$("dDeal").scrollTop=0}
 function drawDeal(){const i=D.state.deal?.pub,P=PUBS[i];if(!P)return;const L=out().map(p=>[p,mineAt(p.id,i)]).filter(x=>x[1]),m=L.find(x=>x[0].id===me);
   $("dealIn").innerHTML=`<p style="font-weight:900">${cur().spirits?"The dead have spoken":"That's everyone's pint. Next up:"}</p><h2>${cur().spirits?"Spirits":esc(P[0])}</h2>${m?`<h3>${m[1].deck==="order"?"Order like this":"Your act of treason"}</h3><p class="mission">${say(m[1])}</p>`:""}${cur().spirits?`<button class="beer huge" data-a="close">Do it</button>`:`${(l=>l?`<p style="font-weight:900">${line(l)}.</p>`:"")(logs().find(l=>l.kind==="sab"&&l.pub===pubNow()))}${sabNow()?sabBox(sabNow()):""}<button class="beer huge" data-a="go">Everybody out</button><p>${dirs(P)}</p>`}${i>=4?`<p style="font-weight:900">${cur().spirits?"Tap water all round.":"Pint of water each before you go."} Traitors get hangovers too.</p>`:""}<h3>Everyone else</h3><ul>${L.filter(x=>x!==m).map(x=>`<li style="display:block"><strong>${esc(x[0].name)}</strong><p>${x[1].deck==="order"?"<b>Order:</b> ":""}${say(x[1])}</p></li>`).join("")||"<li>Just you.</li>"}</ul><button data-a="close">Close</button>`}
 let nomP=null,fixP=null;
+let adjP=null;const hm=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),snap=()=>{try{const x=JSON.parse(ls.get("snap"+room)||"null");return x&&x.D?x:null}catch{return null}};
+/* each phone keeps its own copy of the game, and never swaps it for one with a lot less in it */
+let snapAt=0;function keep(){if(mode!=="live"||!begun()||Date.now()-snapAt<12000)return;const n=Object.keys(D.log).length,x=snap();if(!n||(x&&x.D.state?.crawl?.round===cur().round&&n<x.n*.8))return;snapAt=Date.now();ls.set("snap"+room,JSON.stringify({at:snapAt,n,pints:logs().filter(l=>l.kind==="drink"&&l.v&&!l.fake).length,D:{players:D.players,log:D.log,dares:D.dares,pubs:D.pubs,state:D.state}}))}
+function drawAdj(){const p=D.players[adjP];if(!p)return;$("nomIn").innerHTML=`<h2>${esc(p.name)}: ${stats()[p.id]?.pts??0} points</h2><div class="row">${[-20,-10,-5,5,10,20].map(n=>`<button data-a="adjgo" data-n="${n}">${sg(n)}</button>`).join("")}</div><button data-a="close">Done</button>`}
+function vSet(){const n=pubNow(),N=PUBS.length,x=snap(),of=offRoute();return `<section><div class="hd"><h2>Settings</h2><button data-a="backCrew">Back</button></div><h3>Route and where you are</h3><ul>${PUBS.map((p,i)=>`<li class="rt"><button class="link nmb" data-a="editPub" data-i="${i}">${i+1}. ${esc(p[0])}</button><span class="rb">${i===n?"<b>You're here</b>":`${i>n+1?`<button data-a="shift" data-i="${i}" data-by="-1" aria-label="Move ${esc(p[0])} earlier">↑</button>`:""}${i>n&&i<N-1?`<button data-a="shift" data-i="${i}" data-by="1" aria-label="Move ${esc(p[0])} later">↓</button>`:""}<button data-a="goTo" data-i="${i}">Go</button>`}</span></li>`).join("")}</ul><p class="small">Tap a name to rename it, move its pin or take it off.</p><button data-a="addPub">Add a pub next</button>${of.length?`<h3>Not on the route</h3><ul>${of.map(k=>`<li><span>${esc(pubOf(k)[0])}</span><button data-a="backPub" data-k="${esc(k)}">Put back</button></li>`).join("")}</ul>`:""}</section>
+  <section style="background:var(--beer)"><h2>Scores</h2><button data-a="fix">Add or validate pints</button><h3>Add or take points</h3><div class="row">${crew().map(p=>`<button data-a="adj" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join("")}</div></section>
+  <section style="background:var(--ice)"><h2>Saved game</h2><p>Everything saves as you go. This phone also keeps its own copy in case somebody wrecks it${x?`: last saved ${hm(x.at)}, ${x.pints} pints`:""}.</p>${x?`<button data-a="restore">Put the saved game back</button>`:""}</section>
+  <section><h2>Admin</h2><div class="row"><button data-a="lobby">Sign-up page</button><button data-a="bulk">Add a list of names</button><button data-a="wipe">Start again</button></div></section>`}
 function drawFix(){const p=D.players[fixP];if(!p)return;const mine=fixP===me&&mode!=="local",row=(P,i)=>{if(P.skip)return"";const L=logs().filter(l=>l.kind==="drink"&&l.what!=="water"&&l.p===fixP&&l.pub===i),ok=L.some(l=>!l.fake&&(!l.need||l.v)),w=L.find(l=>l.need&&!l.v&&!l.fake);
     return`<li><span><strong>${i+1}. ${esc(P[0])}</strong></span>${ok?`<span>Counted</span>`:w?mine?`<span>Needs a witness</span>`:`<button class="beer" data-a="fixgo" data-i="${i}">Validate</button>`:`<button data-a="fixgo" data-i="${i}">${mine?"I had one":"I saw it"}</button>`}</li>`};
   $("nomIn").innerHTML=`<h2>${mine?"Your pints":esc(p.name)+"'s pints"}</h2><div class="row">${out().map(q=>`<button data-a="fix" data-id="${esc(q.id)}" aria-pressed="${q.id===fixP}">${esc(q.name)}</button>`).join("")}</div><ul class="fx">${PUBS.slice(0,pubNow()+1).map(row).join("")}</ul><button data-a="close">Done</button>`}
@@ -267,9 +276,15 @@ const A={
   zin(){map?.zoomIn()},zout(){map?.zoomOut()},locate(){view=null;fly(pubNow())},loc(){shareLoc()},
   invite(){$("iLink").value=link();$("dInv").showModal()},async copy(){try{await navigator.clipboard.writeText(link());$("iMsg").textContent="Copied. Chuck it in the group chat."}catch{$("iLink").select();$("iMsg").textContent="Press and hold the link to copy it."}},
   send(){navigator.share?.({title:"12 Pints of Christmas",text:"Sign up",url:link()}).catch(()=>{})},
-  editPub(d){pubI=+d.i;$("eT").textContent="Edit "+PUBS[pubI][0];$("eName").value=PUBS[pubI][0];$("eSkip").checked=!!PUBS[pubI].skip;$("dPub").showModal()},
+  editPub(d){pubI=+d.i;$("eT").textContent="Edit "+PUBS[pubI][0];$("eName").value=PUBS[pubI][0];$("eOff").hidden=pubI<=pubNow();$("dPub").showModal()},
   dragPub(){$("dPub").close();tab="map";view=drag=pubI;fly(pubI);toast("Drag the pub to where it should be.")},
-  addPub(){const i=PUBS.length;if(!map||i>=40)return;const c=map.getCenter();put("pubs","n"+i,{name:"Extra pub",lng:+c.lng.toFixed(6),lat:+c.lat.toFixed(6)});rebuild();tab="map";view=i;A.editPub({i})},
+  addPub(){const c=fix?[fix.o,fix.a]:map?map.getCenter().toArray():[BASE[0][2],BASE[0][3]],k="x"+uid(),L=routeKeys(),i=pubNow()+1;put("pubs","k"+k,{name:"New pub",lng:+c[0].toFixed(6),lat:+c[1].toFixed(6)});L.splice(i,0,k);A.route(L);rebuild();A.editPub({i});$("eName").select()},
+  route(L){return put("state","route",{list:L.join(",")})},offPub(){const L=routeKeys(),i=pubI,n=PUBS[i][0];$("dPub").close();if(i<=pubNow())return;const was=[...L];L.splice(i,1);A.route(L).then(()=>toast(n+" is off the route.",()=>A.route(was)))},
+  backPub(d){const L=routeKeys();L.push(d.k);A.route(L)},shift(d){const L=routeKeys(),i=+d.i,j=i+ +d.by,n=pubNow();if(i<=n||j<=n||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];A.route(L)},
+  settings(){tab="set";$("panel").scrollTop=0},backCrew(){tab="crew"},
+  goTo(d){const i=+d.i;ask("Move everyone to "+PUBS[i][0]+"?","This changes the current pub on everybody's phone. No pints or points are lost.","Move",()=>A.move({i}))},
+  adj(d){adjP=d.id;drawAdj();if(!$("dNom").open)$("dNom").showModal()},adjgo(d){const p=adjP;add("adj",{p,pts:+d.n,by:me||null},D.players[p].name+" "+sg(+d.n)+".").then(drawAdj)},
+  restore(){const x=snap();if(!x)return;ask("Put the saved game back?",`This phone saved it at ${hm(x.at)} with ${x.pints} pints in. Anything missing gets added back for everyone.`,"Put it back",async()=>{const same=D.state.crawl?.round===x.D.state?.crawl?.round;for(const c of["players","log","dares","pubs","state"])for(const id in x.D[c]||{}){const{id:_,...b}=x.D[c][id];if(c==="state"?same&&D.state[id]:D[c][id])continue;await put(c,id,b)}toast("Saved game is back.")})},
   solo(){$("setup").hidden=true;boot()},async rules(){try{await navigator.clipboard.writeText($("rules").textContent);$("rMsg").textContent="Copied."}catch{$("rMsg").textContent="Press and hold the text to copy it."}},
   who(d){who=d.id},sort(d){sort=d.s},target(d){target=d.id},me(d){me=who=d.id;ls.set("me12",me);if($("dJoin").open)$("dJoin").close();if(D.players[me]?.rsvp==="ask")joinForm(D.players[me])},bulk(){$("bN").value="";$("dBulk").showModal()},lobby(){lob=true;$("lobby").scrollTop=0},look(){lob=false},
   src(d){put("state","settings",{...(D.state.settings||{}),src:d.v})},
@@ -321,7 +336,7 @@ $("fJoin").onsubmit=async e=>{e.preventDefault();const id=edit?.id||uid(),slot=1
 $("fFine").onsubmit=e=>{e.preventDefault();const p=$("nWho").value;$("dFine").close();add("fine",{p,pts:+$("nPts").value,text:$("nWhy").value.trim(),pub:pubNow()},"On the record.")};
 $("fDare").onsubmit=async e=>{e.preventDefault();if(await put("dares",uid(),{type:$("cType").value,lvl:+$("cLvl").value,text:$("cText").value.trim(),at:Date.now()})){$("dDare").close();toast("It's in. God help them.")}};
 
-$("fPub").onsubmit=e=>{e.preventDefault();const i=pubI,p=PUBS[i];put("pubs","n"+i,{...(D.pubs["n"+i]||{}),name:$("eName").value.trim()||p[0],skip:$("eSkip").checked});$("dPub").close()};
+$("fPub").onsubmit=e=>{e.preventDefault();const i=pubI,p=PUBS[i];put("pubs","k"+p.key,{...(D.pubs["k"+p.key]||{}),name:$("eName").value.trim()||p[0]});$("dPub").close()};
 $("fSet").onsubmit=async e=>{e.preventDefault();const m=$("sMsg"),b=$("sGo");let h="";try{h=new URL($("sUrl").value.trim()).host}catch{}
   if(!HOST.test(h)){m.textContent="That doesn't look right. It should end in firebaseio.com or firebasedatabase.app.";return}
   const r=[...crypto.getRandomValues(new Uint8Array(20))].map(x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");b.disabled=true;m.textContent="Testing it…";

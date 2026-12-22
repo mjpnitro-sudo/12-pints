@@ -535,3 +535,5 @@ const SAB={
 "Loudly accuse somebody else of being the saboteur. Bring fake evidence. Cry if you're not believed."
 ]
 };
+/* pubs that aren't in the original twelve, and tonight's order. Numbers are BASE. Settings can change it */
+const EXTRA={cf:["The Cross Foxes",60,-2.746445,52.704305,"#e2703a","heads","You're a fox that's just been told off. Sulk, then steal a chip."]},TONIGHT="0,cf,1,2,3,4,5,6,7,8,9,11";
