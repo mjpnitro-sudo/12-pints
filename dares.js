@@ -505,3 +505,33 @@ DECKS.order={t:"Order like this",c:"#ffbe1a",lead:"",foot:"Tell them the real or
 /* 50 points buys one. No extra booze from stop 7 on, one shot each all night, and nobody gets it twice in one pub */
 DECKS.nom={t:"You've been nominated",c:"#53c7ef",lead:"",foot:"",out:[["Done it",5],["Refused",-20]],d:[]};
 const NOMS={neck:["Neck your pint","Neck the rest of your pint. Everybody counts."],shot:["Do a shot","Do a shot. Whoever nominated you picks it and pays for it."],water:["Neck a pint of water","Neck a pint of water. The whole table chants until it's gone."],coat:["Be my butler","You're the butler until the next pub. Carry the coats, answer only to \"Jeeves\"."],worst:["Worst treason going",""]};
+/* secret job. Wind up your own mates, never strangers or staff */
+const SAB={
+"2": [
+"Start a proper argument about whether a Jaffa Cake is a biscuit. Pick the opposite side to whoever speaks first. Never back down.",
+"Tell two mates, separately, that the other one said they're tight with rounds. Deny it when they compare notes.",
+"Disagree with everything one mate says. Everything. Including his own name.",
+"Correct everybody's grammar. Get it wrong. Get angry when they correct you.",
+"Insist it's someone else's round. Keep a fake list. Wave your phone at people.",
+"Get two mates arguing about who's the better driver. Agree with both of them, in private.",
+"Keep telling everyone they've got the pub order wrong. Demand a vote. Contest the result."
+],
+"3": [
+"Tell a mate that everybody's been talking about his breath. When he asks who, look at someone else and wince.",
+"Rank the group from most to least fit, out loud, and refuse to explain it. Move people down when they complain.",
+"Start a row over who'd die first in a zombie apocalypse. Name names. Cite their knees.",
+"Tell the table one of them has shat himself. Don't say who. Lead the investigation.",
+"Pick a mate and take his side in everything, so aggressively that it makes him look worse.",
+"Steal one thing off the table every ten minutes and blame the same bloke each time. Give it all back later.",
+"Announce that you know what somebody did in Magaluf. Nobody's been to Magaluf. Hold the line."
+],
+"4": [
+"Demand an apology from the whole group. Don't say what for. \"You know what you did, you absolute bollocks.\"",
+"Get two mates arguing about who's got the bigger knob. Appoint yourself referee. Call for evidence, then rule it inadmissible.",
+"Fall out with your own best mate over something he did in your dream. It involved your mum and a pedalo.",
+"Tell everyone, one by one, that they're your favourite. Then get them all in one place and let it come out.",
+"Accuse a mate of farting every two minutes, whether or not he has. Build a case. Produce witnesses.",
+"Try to get someone voted out of the group. Full campaign speech. Swap targets if it starts working.",
+"Loudly accuse somebody else of being the saboteur. Bring fake evidence. Cry if you're not believed."
+]
+};
