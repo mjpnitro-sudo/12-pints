@@ -468,7 +468,15 @@ const ORDERS3=[
 "Order with your T-shirt pulled over your head. You're a ghost. You're thirsty.",
 "Moan softly while it's being poured. Stop dead if anybody looks.",
 "Order in rhyming couplets. If you can't find the rhyme, use \"bollocks\".",
-"Order in grunts. A mate translates and gets it slightly wrong."
+"Order in grunts. A mate translates and gets it slightly wrong.",
+"Order as a horse. Stamp once per pint. A mate gives you a sugar lump after.",
+"Order with your trousers round your ankles. Long shirt or boxers up, obviously.",
+"Order, then ask if they do it in a baby's bottle.",
+"Order like you're trying not to finish.",
+"Order while a mate combs your hair and tells you you're special.",
+"Order with one arm inside your T-shirt, stroking your own nipple. Blame the cold.",
+"Order as a sexy nature documentary about yourself approaching the bar.",
+"Order on one leg, sweating, like the building's rigged to blow."
 ];
 const ORDERS4=[
 "Ask if Stella's working tonight. Whisper it. Check over both shoulders. Pay like it's evidence.",
@@ -483,5 +491,17 @@ const ORDERS4=[
 "Order while a mate frisks you. Keep your hands on the bar.",
 "Announce that you're pregnant, pat the beer belly, and order one for the father.",
 "Ask the pint for consent before the first sip. Wait. Nod respectfully.",
-"Order one pint \"for me\" and tap water \"for the hostage\". Point at a mate."
+"Order one pint \"for me\" and tap water \"for the hostage\". Point at a mate.",
+"Order in the voice your knob would have. It's shy.",
+"Order with a beer mat clenched between your arse cheeks. Don't drop it. Don't explain it.",
+"Order like you're confessing to a murder. The body's in the gents.",
+"Order as a baby. One word. Point. Cry if it takes too long.",
+"Order with your T-shirt tucked into your pants and your pants pulled up to your tits.",
+"Order, take the pint, tell it \"Daddy's home\", and walk off without blinking.",
+"Order in dirty talk, but only about crisps.",
+"Order like you've just been released back into the wild. Sniff everything."
 ];
+DECKS.order={t:"Order like this",c:"#ffbe1a",lead:"",foot:"Tell them the real order at the end, and tip if they play along.",out:[["Did it",15],["Bottled it",-10]],d:ORDERS};LATE.order={3:ORDERS3,4:ORDERS4,5:ORDERS4};
+/* 50 points buys one. No extra booze from stop 7 on, one shot each all night, and nobody gets it twice in one pub */
+DECKS.nom={t:"You've been nominated",c:"#53c7ef",lead:"",foot:"",out:[["Done it",5],["Refused",-20]],d:[]};
+const NOMS={neck:["Neck your pint","Neck the rest of your pint. Everybody counts."],shot:["Do a shot","Do a shot. Whoever nominated you picks it and pays for it."],water:["Neck a pint of water","Neck a pint of water. The whole table chants until it's gone."],coat:["Be my butler","You're the butler until the next pub. Carry the coats, answer only to \"Jeeves\"."],worst:["Worst treason going",""]};
