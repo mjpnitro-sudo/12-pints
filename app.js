@@ -161,7 +161,7 @@ const WAITTXT=()=>pubNow()===0?"Warm-up. Once everyone's first pint is validated
 const jobName=l=>l.deck==="order"?"Order like this":"Your treason";
 function jobStrip(i){const l=mineAt(me,i);if(!l)return begun()?`<p class="lock">${WAITTXT()}</p>`:"";return`<button class="ord${l.deck==="order"?" oo":""}" data-a="card" data-id="${esc(l.id)}"><small>${jobName(l)}${!l.res&&l.claim!=null?": waiting for approval":""}${l.res?": "+esc(l.label)+", "+sg(l.pts):""}</small><span>${say(l)}</span></button>`}
 function cardV(S){const m=D.players[me],i=at(),P=PUBS[i],n=pubNow(),T=out().filter(p=>(p.joined|0)<=i);who=me;
-  const mv=!m?"":i!==n?`<button class="beer" data-a="move" data-i="${i}">We're here</button>`:nextPub(i)>0?`<button data-a="leave">Next pub</button>`:cur().spirits?"":`<button class="pink" data-a="spirits">Unlock spirits</button>`;
+  const mv=!m?"":i!==n?`<button class="beer" data-a="move" data-i="${i}">We're here</button>`:nextPub(i)>0?`<button data-a="leave">Next pub</button>`:cur().spirits?`<button class="beer" data-a="report">Damage report</button>`:`<button class="pink" data-a="spirits">Unlock spirits</button>`;
   return `<div class="hd"><div><h2>${esc(P[0])}</h2><p class="small sub">Stop ${i+1} of ${PUBS.length}${i===0&&!P.skip&&i===n?", warm-up":""}${P.skip?", skipping it":i!==n?", "+dirs(P):T.length?`, ${T.length-slack(i).length} of ${T.length} pints in`:""}</p></div>${mv}</div>`+(m&&begun()&&credit(S[me])>0&&canNom().length?`<button class="nomb" data-a="nom">You've got ${PRICE} points. Nominate someone</button>`:"")+(m?`${i===n?bigBtn(i,n)+`${jobStrip(i)}`:""}`:`<button class="beer huge" data-a="join">Sign up</button>`)}
 function vTreason(S){const i=pubNow(),L=out(),m=D.players[me],my=m&&mineAt(m.id,i),open=logs().filter(l=>["dare","curse","group","nom"].includes(l.kind)&&!l.res&&(!l.auto||l.pub<=i)&&!(my&&l.id===my.id)&&D.players[l.p]),need=open.filter(l=>l.claim!=null&&l.p!==me),now=open.filter(l=>!need.includes(l)&&(!l.auto||l.pub===i)),old=open.filter(l=>!need.includes(l)&&!now.includes(l)),li=l=>`<li><span><strong>${l.kind==="group"?"Everyone":nm(l.p)}</strong>${l.pub!==i?", "+esc(PUBS[l.pub][0]):""}<br>${say(l)}</span><button data-a="card" data-id="${esc(l.id)}">${l.claim!=null?l.p===me?"Waiting":"Approve":l.p===me?"Done it?":"Judge"}</button></li>`,mine=Object.values(D.dares);
   return `<section style="background:var(--red)"><div class="stage"><h2>${STAGES[nowStage()-1][0]}</h2><p>${STAGES[nowStage()-1][1]}</p><div class="bars">${STAGES.map((_,j)=>`<i class="${j<nowStage()?"on":""}"></i>`).join("")}</div></div></section>
@@ -181,13 +181,16 @@ function line(l){const n=l.p?`<strong>${nm(l.p)}</strong>`:"",t=esc(textOf(l));
   if(l.kind==="nom")return nm(l.by)+" nominated "+n+(l.res?l.res==="done"?", who did it: ":", who refused: ":": ")+t;
   if(l.kind==="group")return l.res?n+" lost: "+t:"Everyone: "+t;
   const d=deckOf(l);return `${n}, ${l.res?esc(l.label||(l.res==="done"?"did it":"bottled it")).toLowerCase():"still to do"}: ${d?.lead?esc(d.lead)+" ":""}${t}`}
+const pl=(n,w)=>n+" "+w+(n===1?"":"s"),ranked=(a,b)=>sort==="pints"?b.pints-a.pints||b.pts-a.pts:b.pts-a.pts||b.pints-a.pints;
+/* plain text, so whoever draws it does the escaping */
+function awards(A){const top=(f,t,u)=>{const m=Math.max(0,...A.map(f));return m>0?[[t,A.filter(s=>f(s)===m).map(s=>s.p.name),u(m)]]:[]};
+  return[...top(s=>s.pints,"Pint king",m=>fmt(m)+" down"),...top(s=>s.ord,"Worst customer",m=>pl(m,"order")+" ruined"),...top(s=>s.done,"Biggest traitor",m=>pl(m,"act")+" of treason"),...top(s=>s.fail,"Biggest bottler",m=>pl(m,"failure")),...top(s=>s.join,"Bandwagon jumper",m=>"Turned up at "+(PUBS[m]?.[0]||"some point")),...top(s=>s.wit,"Star witness",m=>pl(m,"pint")+" validated"),...top(s=>s.fines,"Repeat offender",m=>pl(m,"fine"))]}
 function vScore(S){const A=Object.values(S);if(!A.length)return `<section><h2>Nobody's in yet</h2><button class="beer" data-a="join">Sign up</button></section>`;
-  A.sort((a,b)=>sort==="pints"?b.pints-a.pints||b.pts-a.pts:b.pts-a.pts||b.pints-a.pints);
-  const pl=(n,w)=>n+" "+w+(n===1?"":"s"),top=(f,t,u)=>{const m=Math.max(...A.map(f));return m>0?`<div><span>${t}</span><b class="t">${A.filter(s=>f(s)===m).map(s=>esc(s.p.name)).join(", ")}</b><span class="small">${u(m)}</span></div>`:""};
-  const aw=top(s=>s.pints,"Pint king",m=>fmt(m)+" down")+top(s=>s.ord,"Worst customer",m=>pl(m,"order")+" ruined")+top(s=>s.done,"Biggest traitor",m=>pl(m,"act")+" of treason")+top(s=>s.fail,"Biggest bottler",m=>pl(m,"failure"))+top(s=>s.join,"Bandwagon jumper",m=>"Turned up at "+esc(PUBS[m]?.[0]))+top(s=>s.wit,"Star witness",m=>pl(m,"pint")+" validated")+top(s=>s.fines,"Repeat offender",m=>pl(m,"fine")),F=logs().filter(l=>!hush(l));
+  A.sort(ranked);
+  const aw=awards(A).map(([t,w,d])=>`<div><span>${t}</span><b class="t">${esc(w.join(", "))}</b><span class="small">${esc(d)}</span></div>`).join(""),F=logs().filter(l=>!hush(l));
   const n=pubNow(),N=PUBS.length,cell=(s,i)=>{const c=s.cells[i],x=s.act[i];return `<td class="${c?"pt":i<s.join?"no":""}${i===n?" nw":""}"${i<=n?` data-a="fix" data-id="${esc(s.p.id)}"`:""}><i>${x==="done"?"✓":s.wait[i]&&!c?"?":""}</i></td>`};
   return `<section class="sc"><div class="hd"><h2>Scorecard</h2><button data-a="round">Whole round in</button></div><div class="scr"><table><thead><tr><th class="nmh">Stop</th>${PUBS.map((p,i)=>`<th class="${i===n?"nw":""}" title="${esc(p[0])}">${i+1}</th>`).join("")}<th><button data-a="sort" data-s="pints" aria-pressed="${sort==="pints"}">Pints</button></th><th><button data-a="sort" data-s="pts" aria-pressed="${sort==="pts"}">Pts</button></th></tr></thead><tbody>${A.map(s=>`<tr${s.p.id===me?' class="me"':""}><th scope="row"><button data-a="openp" data-id="${esc(s.p.id)}" aria-expanded="${openP===s.p.id}">${esc(s.p.name)}</button></th>${PUBS.map((_,i)=>cell(s,i)).join("")}<td class="tot">${fmt(s.pints)}</td><td class="tot">${s.pts}</td></tr>${openP===s.p.id?`<tr class="more"><td colspan="${N+3}">${[pl(s.wit,"pint")+" validated",pl(s.done,"act")+" of treason",s.ord+" stupid "+(s.ord===1?"order":"orders"),pl(s.fail,"failure"),pl(s.fines,"fine"),s.p.home?"gone home":""].filter(Boolean).join(", ")}</td></tr>`:""}`).join("")}</tbody></table></div><p class="key"><span><i class="pt"></i>Pint</span><span><b>?</b>Not validated</span><span><b>✓</b>Task done</span></p><button data-a="fix">Missed a pint? Add it here</button></section>
-  ${aw?`<section style="background:var(--beer)"><h2>Awards so far</h2><div class="aw">${aw}</div></section>`:""}
+  ${aw?`<section style="background:var(--beer)"><h2>Awards so far</h2><div class="aw">${aw}</div><button data-a="report">Get the damage report</button><p class="small">One picture with the scores, the awards and the worst crime, for the group chat.</p></section>`:""}
   <section style="background:var(--pink)"><div class="hd"><h2>Rap sheet</h2><button data-a="fine">Grass someone up</button></div>${F.length?`<ul>${F.slice(0,allRap?1e4:8).map(l=>`<li><span>${line(l)}<time>${new Date(l.at).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}, ${esc(PUBS[l.pub]?.[0])}</time></span>${["dare","nom"].includes(l.kind)&&l.res?`<button class="link" data-a="reopen" data-id="${esc(l.id)}">Reopen</button>`:`<button class="link" data-a="del" data-id="${esc(l.id)}">Remove</button>`}</li>`).join("")}</ul>${F.length>8?`<button data-a="rap">${allRap?"Show less":"Show all "+F.length}</button>`:""}`:"<p>No crimes yet. Embarrassing.</p>"}</section>`}
 function vCrew(S){const L=crew();return `<section><div class="hd"><h2>Crew</h2><div class="row">${room?`<button class="beer" data-a="invite">Invite</button>`:""}<button data-a="join">Add</button></div></div><div>${L.map(p=>`<div class="p cr">${glass(p,S[p.id].pints)}<div><strong style="font-size:20px">${esc(p.name)}</strong>${p.id===me?" (you)":""}<div class="small">${p.home?"Gone home":located().includes(p)&&D.loc[p.id].pub>=0?"At "+esc(PUBS[D.loc[p.id].pub]?.[0])+" now":S[p.id].last!=null?"Last seen at "+esc(PUBS[S[p.id].last][0]):"No pints yet"}</div></div><div class="row"><button class="link" data-a="edit" data-id="${esc(p.id)}">Edit</button>${p.id===me||!D.players[me]?"":pend(p.id)?`<button class="beer" data-a="valid" data-id="${esc(pend(p.id).id)}">Validate</button>`:`<button data-a="pintfor" data-id="${esc(p.id)}">+ Pint</button>`}</div></div>`).join("")||"<p>Nobody yet.</p>"}</div>${asked().length?`<h3>Still to answer</h3><p>${asked().map(p=>`<button class="link" data-a="edit" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join(" ")}</p>`:""}</section>
   <section style="background:var(--beer)"><h2>Settings</h2><p>Change the route, fix the scores, move everyone to a different pub.</p><button data-a="settings">Open settings</button></section>
@@ -221,6 +224,39 @@ let lob=null;function draw(){if(!$("setup").hidden)return;rebuild();const showLo
   $("tabT").innerHTML="Treason"+(sabNow()?`<b class="dot">!</b>`:"");$("panel").hidden=tab==="map";$("card").style.visibility=tab==="map"?"":"hidden";
   set($("card"),cardV(S));if(tab!=="map")set($("panel"),{set:vSet,treason:vTreason,score:vScore,crew:vCrew}[tab](S));drawCard()}
 
+/* ---------- the damage report: one picture for the group chat, drawn on this phone ---------- */
+const svgImg=h=>new Promise(ok=>{const m=new Image;m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src="data:image/svg+xml,"+encodeURIComponent(h)});
+async function drawReport(){
+  const S=stats(),A=Object.values(S).sort(ranked),W=1080,M=56,IN=W-M*2,k="#2a0710",TI='"Titan One","Arial Black",sans-serif',NU='Nunito,system-ui,sans-serif';
+  await Promise.race([Promise.all([`40px "Titan One"`,`900 40px Nunito`,`800 40px Nunito`].map(f=>document.fonts.load(f))).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+  const pics=await Promise.all(A.map(s=>svgImg(glass(s.p,s.pints,'xmlns="http://www.w3.org/2000/svg" width="312" height="408"').replace('viewBox="0 0 40 62"','viewBox="-6 -3 52 68"')))),AW=awards(A);
+  const P=logs().filter(l=>l.kind==="drink"&&l.v&&!l.fake&&l.what!=="water"),live=P.filter(l=>!l.retro),T=(live.length?live:P).map(l=>l.at),total=A.reduce((n,s)=>n+s.pints,0),pubs=new Set(P.map(l=>l.pub)).size;
+  const worst=logs().filter(l=>["dare","nom"].includes(l.kind)&&l.res==="done"&&l.deck!=="order"&&S[l.p]).sort((a,b)=>b.pts-a.pts)[0];
+  const cv=document.createElement("canvas"),c=cv.getContext("2d");
+  const font=(px,f,w="")=>c.font=`${w} ${px}px ${f}`,fit=(t,px,max,f,w)=>{do font(px,f,w);while(c.measureText(t).width>max&&(px-=2)>18)};
+  const wrap=(t,max)=>{const o=[];let l="";for(const w of t.split(/\s+/)){if(l&&c.measureText(l+" "+w).width>max){o.push(l);l=w}else l=l?l+" "+w:w}return l?[...o,l]:o};
+  const big=(t,x,y,fill,sw)=>{c.lineJoin="round";c.lineWidth=sw;c.strokeStyle=k;c.strokeText(t,x,y);c.fillStyle=fill;c.fillText(t,x,y)};
+  const box=(x,y,w,h,fill)=>{c.beginPath();c.roundRect(x,y,w,h,28);c.fillStyle=fill;c.fill();c.lineWidth=7;c.strokeStyle=k;c.stroke()};
+  const paint=H=>{ // returns how tall it came out. Run once to measure, once for real
+    c.fillStyle="#d3142f";c.fillRect(0,0,W,H);c.fillStyle="#fff";c.globalAlpha=.5;for(let i=0;i<H/42;i++){c.beginPath();c.arc((i*397)%W,(i*613)%H,4+i%5,0,7);c.fill()}c.globalAlpha=1;
+    c.textBaseline="alphabetic";c.textAlign="center";let y=96;font(50,TI);big("12 Pints of Christmas",W/2,y,"#fff",14);y+=128;fit("Damage report",136,IN,TI);big("Damage report",W/2,y,"#ffbe1a",26);y+=66;
+    const d=new Date(ev().started||T.at(-1)||Date.now()).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});font(36,NU,900);c.fillStyle="#fff";c.fillText(d,W/2,y);y+=50;
+    const sum=`${fmt(total)||0} ${total===1?"pint":"pints"}, ${pl(pubs,"pub")}${T.length>1?`, ${hm(Math.min(...T))} to ${hm(Math.max(...T))}`:""}`;c.fillText(sum,W/2,y);y+=40;
+    const rh=112,th=A.length*rh+66;box(M,y,IN,th,"#fff8f0");c.fillStyle=k;font(28,NU,900);c.textAlign="right";c.fillText("Pints",W-M-190,y+46);c.fillText("Points",W-M-36,y+46);y+=62;
+    A.forEach((s,i)=>{const m=y+rh/2;if(i){c.fillStyle="#2a071022";c.fillRect(M+30,y,IN-60,3)}const rank=1+A.findIndex(o=>o.pints===s.pints&&o.pts===s.pts);
+      c.textAlign="center";c.fillStyle=k;font(rank>9?36:44,TI);c.fillText(rank,M+56,m+16);if(pics[i])c.drawImage(pics[i],M+98,y+9,72,94);
+      c.textAlign="left";const sub=s.p.home?"Went home":"",ny=m+(sub?4:16);fit(s.p.name,46,IN-530,TI);c.fillText(s.p.name,M+190,ny);if(sub){font(26,NU,800);c.fillText(sub,M+190,m+38)}
+      c.textAlign="right";font(46,TI);c.fillText(fmt(s.pints)||0,W-M-190,m+16);c.fillText(s.pts,W-M-36,m+16);y+=rh});y+=4+36;
+    if(AW.length){const cw=(IN-80-40)/2,rows=[];for(let i=0;i<AW.length;i+=2)rows.push(AW.slice(i,i+2).map(([t,w,x])=>{w=w.length>3?w.slice(0,2).join(", ")+` and ${w.length-2} more`:w.join(", ");fit(w.split(" ").sort((a,b)=>b.length-a.length)[0],42,cw,TI);const f=c.font,L=wrap(w,cw);return{t,x,f,L}}));
+      const hs=rows.map(r=>Math.max(...r.map(a=>a.L.length))*46+100),h=hs.reduce((a,b)=>a+b,0)+126;box(M,y,IN,h,"#ffbe1a");c.textAlign="left";c.fillStyle=k;font(52,TI);c.fillText("Awards",M+40,y+72);let q=y+104;
+      rows.forEach((r,i)=>{r.forEach((a,j)=>{const x=M+40+j*(cw+40);font(28,NU,900);c.fillText(a.t,x,q+30);c.font=a.f;a.L.forEach((l,n)=>c.fillText(l,x,q+76+n*46));font(28,NU,800);c.fillText(a.x,x,q+66+a.L.length*46-2)});q+=hs[i]});y+=h+36}
+    if(worst){font(38,NU,800);const L=wrap(raw(worst),IN-80),h=L.length*50+206;box(M,y,IN,h,"#ff5c9f");c.textAlign="left";c.fillStyle=k;font(52,TI);c.fillText("Crime of the night",M+40,y+72);font(38,NU,800);L.forEach((l,n)=>c.fillText(l,M+40,y+132+n*50));
+      const by=`${D.players[worst.p].name}, ${PUBS[worst.pub][0]}, ${sg(worst.pts)}`;fit(by,34,IN-80,NU,900);c.fillText(by,M+40,y+h-42);y+=h+36}
+    return Math.round(y+24)};
+  cv.width=W;cv.height=8;const H=paint(8);cv.height=H;paint(H);
+  return{blob:await new Promise(r=>cv.toBlob(r,"image/png")),alt:`Damage report. ${A.map(s=>`${s.p.name}: ${fmt(s.pints)||0} pints, ${s.pts} points`).join(". ")}`}}
+let repFile=null,repUrl=null;
+
 /* ---------- actions ---------- */
 function pool(k,st=nowStage()){const c=[],o=src();if(o!=="claude")for(const x of oursNow(k))c.push([x.text,3]);
   if(o!=="ours"&&k!=="pub"){const b=DECKS[k].d,h=Math.ceil(b.length/2),T=[b.slice(0,h),b.slice(h),LATE[k]?.[3]||[],LATE[k]?.[4]||[],LATE[k]?.[5]||[]];for(const x of T[st-1])c.push([x,6]);for(let q=st-2;q>=(st>2?st-2:0);q--)for(const x of T[q])c.push([x,q===st-2?(st>2?.4:1):.15])}return c}
@@ -242,7 +278,7 @@ async function dealSpirits(r){const i=pubNow();for(const p of out())if(!D.log[ai
 const roundUp=()=>{const n=pubNow();if(!cur().spirits&&out().length&&!slack(n).length)dealAll(nextPub(n))};
 function topUp(){const x=D.state.deal,p=D.players[me];if(mode!=="live"||!begun()||!x||x.round!==cur().round||x.sr||cur().spirits||!out().includes(p)||(p.joined|0)>x.pub||x.pub<pubNow())return;const k=x.round+"_"+x.pub+"_"+me;if(ls.get("top12")===k)return;if(mineAt(me,x.pub))return ls.set("top12",k);if(Date.now()-x.at<8000)return;ls.set("top12",k);dealTo(p,x.pub)}
 setInterval(topUp,4000);setInterval(()=>keep(),13000);
-const VER=14;async function fresher(){if(document.hidden||document.querySelector("dialog[open]")||Object.keys(Q).length)return;try{const v=+(await(await fetch("sw.js?t="+Date.now(),{cache:"no-store"})).text()).match(/12pints-v(\d+)/)[1];if(v>VER&&ls.get("rel12")!==String(v)){ls.set("rel12",String(v));location.reload()}}catch{}}
+const VER=15;async function fresher(){if(document.hidden||document.querySelector("dialog[open]")||Object.keys(Q).length)return;try{const v=+(await(await fetch("sw.js?t="+Date.now(),{cache:"no-store"})).text()).match(/12pints-v(\d+)/)[1];if(v>VER&&ls.get("rel12")!==String(v)){ls.set("rel12",String(v));location.reload()}}catch{}}
 document.addEventListener("visibilitychange",fresher);setInterval(fresher,120000);
 let dealSeen="";
 function dealt(){const x=D.state.deal;if(!x||x.round!==cur().round||(x.sr?!cur().spirits:x.pub!==nextPub(pubNow())))return;const k=x.round+x.pub+"s"+(x.sr||0);if(dealSeen===k)return;if(document.querySelector("dialog[open]")||rolling)return;dealSeen=k;if(Date.now()-x.at<600000)showDeal()}
@@ -263,7 +299,7 @@ function drawFix(){const p=D.players[fixP];if(!p)return;const mine=fixP===me&&mo
   $("nomIn").innerHTML=`<h2>${mine?"Your pints":esc(p.name)+"'s pints"}</h2><div class="row">${out().map(q=>`<button data-a="fix" data-id="${esc(q.id)}" aria-pressed="${q.id===fixP}">${esc(q.name)}</button>`).join("")}</div><ul class="fx">${PUBS.slice(0,pubNow()+1).map(row).join("")}</ul><button data-a="close">Done</button>`}
 function drawNom(){const L=canNom(),p=nomP&&D.players[nomP],late=pubNow()>=6,had=p&&logs().some(l=>l.kind==="nom"&&l.p===nomP&&l.what==="shot"),ks=late?["water","coat","worst"]:["neck",...(had?[]:["shot"]),"worst"];
   $("nomIn").innerHTML=`<h2>${p?"What's "+esc(p.name)+" doing?":"Who's getting it?"}</h2>${p?`<div class="nk">${ks.map(k=>`<button class="beer" data-a="nomgo" data-k="${k}">${NOMS[k][0]}</button>`).join("")}</div>`:`<div class="row">${L.map(q=>`<button data-a="nomp" data-id="${esc(q.id)}">${esc(q.name)}</button>`).join("")}</div>`}<button class="link" data-a="close">Not yet</button>`}
-const say=l=>{const d=deckOf(l);return(d.lead?esc(d.lead)+" ":"")+esc(textOf(l))},hush=l=>(l.kind==="order"||l.auto)&&!l.res&&l.claim==null;
+const raw=l=>{const d=deckOf(l);return(d.lead?d.lead+" ":"")+(textOf(l)||"")},say=l=>esc(raw(l)),hush=l=>(l.kind==="order"||l.auto)&&!l.res&&l.claim==null;
 /* everything comes out of one hat: mostly treason, with the old decks mixed in */
 const ACTS=["treason","treason","treason","treason","girl","bloke","stranger","feral"],hat=st=>st>2?[...ACTS,"treason","treason","treason","feral"]:ACTS,usable=k=>k==="pub"?src()!=="ours":pool(k).length>0;
 const make=(k,p,st=heat(p,pubNow()))=>add(k==="curse"||k==="group"?k:"dare",{p:p||null,deck:k,text:k==="pub"?PUBS[pubNow()][6]:deal(k,st),pub:pubNow(),mult:MULT[st-1],res:null});
@@ -275,6 +311,10 @@ const A={
   close(){document.querySelectorAll("dialog[open]").forEach(d=>d.close())},reload(){location.reload()},join(){joinForm()},edit(d){joinForm(D.players[d.id])},
   zin(){map?.zoomIn()},zout(){map?.zoomOut()},locate(){view=null;fly(pubNow())},loc(){shareLoc()},
   invite(){$("iLink").value=link();$("dInv").showModal()},async copy(){try{await navigator.clipboard.writeText(link());$("iMsg").textContent="Copied. Chuck it in the group chat."}catch{$("iLink").select();$("iMsg").textContent="Press and hold the link to copy it."}},
+  async report(){if(!crew().length)return toast("Nobody's in yet.");const b=$("repIn"),go=$("repGo"),dl=$("repDl");repFile=null;go.hidden=dl.hidden=true;b.innerHTML="<p>Counting the bodies…</p>";$("dRep").showModal();
+    try{const{blob,alt}=await drawReport();if(!blob)throw 0;repFile=new File([blob],"12-pints-damage-report.png",{type:"image/png"});if(repUrl)URL.revokeObjectURL(repUrl);repUrl=URL.createObjectURL(blob);const m=new Image;m.src=repUrl;m.alt=alt;b.replaceChildren(m);
+      const can=!!navigator.canShare?.({files:[repFile]});go.hidden=!can;dl.href=repUrl;dl.hidden=can&&isIOS}catch{b.innerHTML="<p>Couldn't draw it. Close this and try again.</p>"}},
+  repSend(){if(repFile)navigator.share({files:[repFile]}).catch(()=>{})},
   send(){navigator.share?.({title:"12 Pints of Christmas",text:"Sign up",url:link()}).catch(()=>{})},
   editPub(d){pubI=+d.i;$("eT").textContent="Edit "+PUBS[pubI][0];$("eName").value=PUBS[pubI][0];$("eOff").hidden=pubI<=pubNow();$("dPub").showModal()},
   dragPub(){$("dPub").close();tab="map";view=drag=pubI;fly(pubI);toast("Drag the pub to where it should be.")},
