@@ -537,3 +537,6 @@ const SAB={
 };
 /* pubs that aren't in the original twelve, and tonight's order. Numbers are BASE. Settings can change it */
 const EXTRA={cf:["The Cross Foxes",60,-2.746445,52.704305,"#e2703a","heads","You're a fox that's just been told off. Sulk, then steal a chip."]},TONIGHT="0,cf,1,2,3,4,5,6,7,8,9,11";
+/* the slowest pint in one pub gets punished. pub is a BASE number, so it still works if the route changes */
+DECKS.shoe={t:"Slowest pint",c:"#ffbe1a",lead:"",foot:"",out:[["Drank from it",10],["Refused",-20]],d:[]};
+const SHOE={pub:"2",warn:"Slowest pint in here drinks from Joe Walmsley's shoe.",text:"Slowest pint in the Nags. Your first drink in the next pub comes out of Joe Walmsley's shoe. If you are Joe Walmsley, it's still your shoe."};
