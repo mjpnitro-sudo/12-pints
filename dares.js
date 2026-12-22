@@ -540,3 +540,5 @@ const EXTRA={cf:["The Cross Foxes",60,-2.746445,52.704305,"#e2703a","heads","You
 /* the slowest pint in one pub gets punished. pub is a BASE number, so it still works if the route changes */
 DECKS.shoe={t:"Slowest pint",c:"#ffbe1a",lead:"",foot:"",out:[["Drank from it",10],["Refused",-20]],d:[]};
 const SHOE={pub:"2",warn:"Slowest pint in here drinks from Joe Walmsley's shoe.",text:"Slowest pint in the Nags. Your first drink in the next pub comes out of Joe Walmsley's shoe. If you are Joe Walmsley, it's still your shoe."};
+/* the calm down reminder. stops: which stop numbers it goes off at by itself. Anyone can also send one from the Crew tab */
+const CALM={stops:[5,8,11],list:["Everyone gets a pint of water. Finish it.","Eat something. Crisps count, just about.","Keep the noise down and be sound to the staff.","If someone's had enough, they've had enough. Get them home, no grief."]};
